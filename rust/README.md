@@ -2,6 +2,8 @@
 
 Planned crates (`cargo new --lib` under `crates/`, as a workspace, once the first lands):
 
+- `crates/core` → `centarisone-core` (OIDC discovery, JWKS, JWT — not published standalone to
+  products, `verify` and `pkce` depend on it)
 - `crates/verify` → `centarisone-verify`
 - `crates/pkce` → `centarisone-pkce`
 
