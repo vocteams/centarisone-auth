@@ -1,4 +1,4 @@
-# Contributing to centarisone-libs
+# Contributing to centarisone-auth
 
 The owner (`@nandahadymulya`) approves every change. Design questions go to
 [voc-wiki, identity](https://github.com/vocteams/voc-wiki/blob/main/platform/tools/identity.md).

@@ -37,7 +37,7 @@ Added as each module lands; follow the per-language commands in `vocteams/voc-li
 - Names: Rust crate `centarisone-<lib>` in `rust/crates/<lib>`; TS package
   `@vocteams/centarisone-<lib>` in `ts/packages/<lib>` (scope is `@vocteams`, not `@centarisone`:
   GitHub Packages' npm registry requires the scope to match the repo's owning GitHub account, and
-  this repo is `vocteams/centarisone-libs` — see README for the full reasoning); Python
+  this repo is `vocteams/centarisone-auth` — see README for the full reasoning); Python
   distribution `centarisone-<lib>` in `python/<lib>`, importable as the namespace package
   `centarisone.<lib>` (so `core`/`verify`/`pkce` read the same across languages).
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
