@@ -5,7 +5,8 @@ centarisone tokens/sessions and permissions, or log a user in via OIDC. One cros
 contract in `spec/`, same pattern as `voc-libs` (`vocteams/voc-libs`), but scoped to centarisone
 only so it can be adopted outside VOC later.
 
-> Status: scaffolding only. No module has shipped yet. Design: [voc-wiki, identity](https://github.com/vocteams/voc-wiki/blob/main/platform/tools/identity.md).
+> Status: Rust (`core`, `verify`, `pkce`) shipped. Python and TS are still scaffolding. Design:
+> [voc-wiki, identity](https://github.com/vocteams/voc-wiki/blob/main/platform/tools/identity.md).
 
 ## Modules
 
@@ -19,9 +20,9 @@ only so it can be adopted outside VOC later.
 
 ## Commands
 
-Added as each module lands; follow the per-language commands in `vocteams/voc-libs`'s
-`CLAUDE.md` (`cargo fmt`/`clippy`/`test` for Rust, `pnpm build`/`test` for TS) until this repo's
-own are written here. Python is the one exception to "same as voc-libs" — see below.
+- Rust: `cd rust && cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo clippy -p centarisone-core --no-default-features -- -D warnings && cargo test --workspace --all-features && cargo audit`
+- Python and TS: not built yet; follow the per-language commands in `vocteams/voc-libs`'s
+  `CLAUDE.md` once they land. Python is the one exception to "same as voc-libs" — see below.
 
 ## Rules for this repo
 

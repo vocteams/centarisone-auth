@@ -6,8 +6,9 @@ its OIDC provider with PKCE. One folder per language, and one `spec/` that is th
 all of them — same pattern as [`voc-libs`](https://github.com/vocteams/voc-libs), but scoped to
 centarisone so it can be adopted outside VOC later without pulling in unrelated shared code.
 
-> Status: scaffolding only, no module released yet. Plan: see this repo's mission report in the
-> session that created it, and [voc-wiki, identity](https://github.com/vocteams/voc-wiki/blob/main/platform/tools/identity.md).
+> Status: Rust (`core`, `verify`, `pkce`) shipped. Python and TS are still scaffolding. Plan: see
+> this repo's mission report in the session that created it, and
+> [voc-wiki, identity](https://github.com/vocteams/voc-wiki/blob/main/platform/tools/identity.md).
 
 ## Overview
 

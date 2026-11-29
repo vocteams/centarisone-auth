@@ -1,0 +1,26 @@
+[package]
+name = "centarisone-pkce"
+version = "0.1.0"
+description = "Authorization Code + PKCE (S256) client for centarisone public/native clients. Same contract as spec/pkce."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+centarisone-core = { workspace = true, features = ["ureq-fetch"] }
+base64 = "0.22"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+url = "2"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+rand_chacha = "0.10"
+rsa = { version = "0.10", features = ["pkcs1v15"] }

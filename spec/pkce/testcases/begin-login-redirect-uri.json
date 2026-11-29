@@ -1,0 +1,11 @@
+[
+  { "name": "ipv4_loopback_allowed", "redirect_uri": "http://127.0.0.1:54321/callback", "allowed": true },
+  { "name": "ipv4_loopback_no_port_allowed", "redirect_uri": "http://127.0.0.1/callback", "allowed": true },
+  { "name": "ipv6_loopback_allowed", "redirect_uri": "http://[::1]:8000/callback", "allowed": true },
+  { "name": "localhost_rejected", "redirect_uri": "http://localhost:5000/callback", "allowed": false },
+  { "name": "https_on_loopback_rejected", "redirect_uri": "https://127.0.0.1:5000/callback", "allowed": false },
+  { "name": "fully_remote_host_rejected", "redirect_uri": "https://attacker.example.com/callback", "allowed": false },
+  { "name": "remote_host_plain_http_rejected", "redirect_uri": "http://attacker.example.com/callback", "allowed": false },
+  { "name": "non_loopback_ip_rejected", "redirect_uri": "http://10.0.0.5:5000/callback", "allowed": false },
+  { "name": "not_a_url_rejected", "redirect_uri": "not a url", "allowed": false }
+]
