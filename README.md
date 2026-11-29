@@ -13,6 +13,8 @@ centarisone so it can be adopted outside VOC later without pulling in unrelated 
 
 - `spec/<lib>/`: the contract and JSON test vectors every language implementing `<lib>` must
   pass.
+- `core`: shared OIDC discovery, JWKS fetch/cache and JWT parsing that `verify` and `pkce` both
+  build on. Not meant to be depended on directly by products.
 - `verify`: checks a centarisone-issued access token (JWKS at `/oauth/v2/keys`, `iss`, `exp`,
   `aud`) and the claims it carries (`org_id`, `roles`, `permissions`), plus a thin client for
   `/api/v1/authz/check` for conditional/policy decisions. For backend APIs.
@@ -20,13 +22,24 @@ centarisone so it can be adopted outside VOC later without pulling in unrelated 
   hold a secret. First consumer: [`sce-launcher`](https://github.com/vocteams/sce-launcher).
 - One implementation per language, each released on its own tag `<language>/<lib>/vX.Y.Z`.
 
+### Naming
+
+Rust crates and the Python distribution use plain `centarisone-<lib>` names (`centarisone-core`,
+`centarisone-verify`, `centarisone-pkce`); the Python package is importable as the namespace
+package `centarisone.<lib>` so imports read the same shape as the Rust/TS names. The TS packages
+are scoped `@vocteams/centarisone-<lib>`, **not** `@centarisone/<lib>`: this repo publishes to
+GitHub Packages (`npm.pkg.github.com`), which requires the npm scope to match the GitHub account
+that owns the publishing repo — `vocteams`, same as `voc-libs`'s `@vocteams/http`. A `@centarisone`
+scope would need either a separate `centarisone` GitHub org/npm org, or publishing to the public
+npm registry instead; revisit if this repo is ever spun out under its own org.
+
 ## Structure
 
 ```
 centarisone-libs/
-├── spec/<lib>/            contract (*.md) and testcases/*.json
+├── spec/<lib>/            contract (*.md) and testcases/*.json      (<lib> = core, verify, pkce)
 ├── rust/crates/<lib>/     crate centarisone-<lib>
-├── python/<lib>/          package centarisone-<lib>
+├── python/<lib>/          package centarisone-<lib>, module centarisone.<lib>
 └── ts/packages/<lib>/     package @vocteams/centarisone-<lib>
 ```
 

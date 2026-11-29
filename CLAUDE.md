@@ -9,6 +9,9 @@ only so it can be adopted outside VOC later.
 
 ## Modules
 
+- `core`: shared plumbing both modules below need — OIDC discovery, JWKS fetch/cache with
+  refresh-on-unknown-`kid`, JWT parsing. Not published on its own tag list to consumers directly;
+  `verify` and `pkce` depend on it.
 - `verify`: checks a centarisone-issued access token (JWKS, `iss`, `exp`, `aud`) and calls
   `/api/v1/authz/check` for conditional/policy decisions. For backend APIs.
 - `pkce`: OIDC Authorization Code + PKCE (S256) client for public/native clients that cannot
@@ -32,8 +35,11 @@ Added as each module lands; follow the per-language commands in `vocteams/voc-li
 - Each language releases each library on its own tag: `rust/<lib>/vX.Y.Z`, `python/<lib>/vX.Y.Z`,
   `ts/<lib>/vX.Y.Z`. Never a bare `vX.Y.Z`.
 - Names: Rust crate `centarisone-<lib>` in `rust/crates/<lib>`; TS package
-  `@vocteams/centarisone-<lib>` in `ts/packages/<lib>`; Python package `centarisone-<lib>` in
-  `python/<lib>`, module `centarisone_<lib>`.
+  `@vocteams/centarisone-<lib>` in `ts/packages/<lib>` (scope is `@vocteams`, not `@centarisone`:
+  GitHub Packages' npm registry requires the scope to match the repo's owning GitHub account, and
+  this repo is `vocteams/centarisone-libs` — see README for the full reasoning); Python
+  distribution `centarisone-<lib>` in `python/<lib>`, importable as the namespace package
+  `centarisone.<lib>` (so `core`/`verify`/`pkce` read the same across languages).
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
   or `.release-please-manifest.json` by hand, and never push a release tag yourself.
 - Every CI workflow starts with the `tree` job (voc-common-actions `tree-gate.yml`); the gate has
