@@ -1,4 +1,4 @@
-# centarisone-libs
+# centarisone-auth
 
 Client libraries for [`centarisone`](https://github.com/vocteams/centarisone)'s auth, so an API
 or app in any language can verify its tokens/sessions and permissions, or log a user in through
@@ -36,7 +36,7 @@ npm registry instead; revisit if this repo is ever spun out under its own org.
 ## Structure
 
 ```
-centarisone-libs/
+centarisone-auth/
 ├── spec/<lib>/            contract (*.md) and testcases/*.json      (<lib> = core, verify, pkce)
 ├── rust/crates/<lib>/     crate centarisone-<lib>
 ├── python/<lib>/          package centarisone-<lib>, module centarisone.<lib>
