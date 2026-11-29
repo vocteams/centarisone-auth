@@ -1,0 +1,12 @@
+# Rust
+rust/target/
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+# TS
+node_modules/
+ts/packages/*/dist/
+*.tsbuildinfo
+# OS
+.DS_Store
