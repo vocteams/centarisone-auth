@@ -39,7 +39,7 @@ npm registry instead; revisit if this repo is ever spun out under its own org.
 centarisone-auth/
 ├── spec/<lib>/            contract (*.md) and testcases/*.json      (<lib> = core, verify, pkce)
 ├── rust/crates/<lib>/     crate centarisone-<lib>
-├── python/<lib>/          package centarisone-<lib>, module centarisone.<lib>
+├── python/packages/<lib>/ package centarisone-<lib>, module centarisone.<lib>
 └── ts/packages/<lib>/     package @vocteams/centarisone-<lib>
 ```
 
