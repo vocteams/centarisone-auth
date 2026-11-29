@@ -32,4 +32,11 @@ pub enum CoreError {
     HttpStatus { url: String, status: u16 },
     #[error("no key found for kid {0:?} after refresh")]
     UnknownKid(Option<String>),
+    /// OIDC Discovery 1.0 §4.3: a discovery document's `issuer` must equal the URL it was
+    /// fetched from.
+    #[error("discovery issuer {discovered:?} does not match the configured issuer {configured:?}")]
+    IssuerMismatch {
+        configured: String,
+        discovered: String,
+    },
 }

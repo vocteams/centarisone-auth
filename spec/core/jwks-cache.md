@@ -11,7 +11,9 @@ Rules:
   centarisone publishes the new key before it signs with it, but a client may still be holding
   the old set). If the `kid` is in the freshly fetched set, the lookup succeeds.
 - If the `kid` is still missing after that one re-fetch, the lookup fails as an unknown key — the
-  cache does not retry in a loop, and it does not trust a key it was never told about.
+  cache does not retry in a loop, and it does not trust a key it was never told about. A kid
+  confirmed missing this way is itself cached: a repeated lookup of the *same* unknown `kid`
+  within the TTL window is a cache hit (a confirmed miss), not another re-fetch.
 - Once the TTL has elapsed, the next lookup re-fetches even if the `kid` it wants was already in
   the stale set (rotation may have removed it).
 

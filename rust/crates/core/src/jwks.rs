@@ -1,6 +1,7 @@
 //! JWKS parsing and a bounded-TTL cache that refreshes once on an unknown `kid`. Contract:
 //! `spec/core/jwks-cache.md`.
 
+use std::collections::HashSet;
 use std::sync::Mutex;
 
 use serde::Deserialize;
@@ -40,6 +41,10 @@ impl JwkSet {
 struct Cached {
     fetched_at_secs: u64,
     set: JwkSet,
+    /// `kid`s already confirmed absent from `set` by a lookup against *this* fetched
+    /// generation — so a repeated lookup of the same persistently-unknown `kid` within the TTL
+    /// window is a cache hit (a confirmed miss), not a fresh refetch every time.
+    confirmed_missing: HashSet<String>,
 }
 
 /// A JWKS cache in front of a fetcher. `F` returns the current set from `jwks_uri` (typically an
@@ -79,31 +84,66 @@ impl<F: Fn() -> Result<JwkSet, CoreError>> CachedJwks<F> {
         *self.fetch_count.lock().expect("fetch_count lock")
     }
 
-    /// Looks up `kid`, refreshing from `fetch` once if the cache is stale or does not have it.
+    /// Looks up `kid`. Refreshes from `fetch` once when the cache is stale, empty, or this
+    /// exact `kid` has never been checked against the currently cached set — but a `kid` this
+    /// cache already confirmed absent from a still-fresh set is a cache hit (a confirmed miss),
+    /// not another refetch (`spec/core/jwks-cache.md`: "the cache does not retry in a loop").
     pub fn find(&self, kid: &str) -> Result<Jwk, CoreError> {
         let now = (self.clock)();
 
-        if let Some(hit) = self.fresh_hit(now, kid) {
-            return Ok(hit);
+        if let Some(resolved) = self.try_fresh(now, kid) {
+            return resolved;
         }
 
         let set = (self.fetch)()?;
         *self.fetch_count.lock().expect("fetch_count lock") += 1;
         let found = set.find(kid).cloned();
+
+        // Carry forward any previously confirmed-missing kids that are still missing from this
+        // new set, so cycling between several distinct unknown kids doesn't force a fresh
+        // refetch for one just because another one was looked up in between.
+        let mut confirmed_missing: HashSet<String> = {
+            let guard = self.cached.lock().expect("cached lock");
+            guard
+                .as_ref()
+                .map(|c| {
+                    c.confirmed_missing
+                        .iter()
+                        .filter(|k| set.find(k).is_none())
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        if found.is_none() {
+            confirmed_missing.insert(kid.to_string());
+        }
+
         *self.cached.lock().expect("cached lock") = Some(Cached {
             fetched_at_secs: now,
             set,
+            confirmed_missing,
         });
         found.ok_or_else(|| CoreError::UnknownKid(Some(kid.to_string())))
     }
 
-    fn fresh_hit(&self, now: u64, kid: &str) -> Option<Jwk> {
+    /// `Some(_)` when the cache can answer `kid` without a fetch: a hit, or a `kid` already
+    /// confirmed missing from the still-fresh cached set. `None` means `find` must fetch —
+    /// either the cache is stale/absent, or `kid` hasn't been checked against this generation
+    /// yet.
+    fn try_fresh(&self, now: u64, kid: &str) -> Option<Result<Jwk, CoreError>> {
         let guard = self.cached.lock().expect("cached lock");
         let cached = guard.as_ref()?;
         if now >= cached.fetched_at_secs + self.ttl_secs {
             return None;
         }
-        cached.set.find(kid).cloned()
+        if let Some(jwk) = cached.set.find(kid) {
+            return Some(Ok(jwk.clone()));
+        }
+        if cached.confirmed_missing.contains(kid) {
+            return Some(Err(CoreError::UnknownKid(Some(kid.to_string()))));
+        }
+        None
     }
 }
 

@@ -25,6 +25,7 @@ fn b64_bytes(bytes: &[u8]) -> String {
 }
 
 const ISSUER: &str = "https://auth.example.com";
+const AUDIENCE: &str = "proj_01";
 const NOW: i64 = 1_800_000_000;
 
 fn main() -> Res<()> {
@@ -43,7 +44,7 @@ fn main() -> Res<()> {
     let base_claims = json!({
         "iss": ISSUER,
         "sub": "usr_01",
-        "aud": "proj_01",
+        "aud": AUDIENCE,
         "exp": NOW + 900,
         "iat": NOW,
         "jti": "jti_01",
@@ -84,8 +85,15 @@ fn main() -> Res<()> {
     let unknown_kid_header = json!({"alg": "RS256", "kid": "not-in-set", "typ": "at+jwt"});
     let unknown_kid_token = sign(&unknown_kid_header, &base_claims)?;
 
+    // Correctly signed, right issuer, not expired — but issued for a different project. Must
+    // still be rejected: this is exactly the cross-project audience-confusion case.
+    let mut wrong_aud_claims = base_claims.clone();
+    wrong_aud_claims["aud"] = json!("proj_99_a_different_project");
+    let wrong_aud_token = sign(&at_header, &wrong_aud_claims)?;
+
     let fixture = json!({
         "configured_issuer": ISSUER,
+        "configured_audience": AUDIENCE,
         "now": NOW,
         "jwks": jwks,
         "cases": [
@@ -93,7 +101,8 @@ fn main() -> Res<()> {
             { "name": "wrong_issuer", "token": wrong_iss_token, "outcome": "rejected", "reason": "wrong_issuer" },
             { "name": "expired", "token": expired_token, "outcome": "rejected", "reason": "expired" },
             { "name": "id_token_rejected_as_access_token", "token": id_token_token, "outcome": "rejected", "reason": "wrong_typ" },
-            { "name": "unknown_kid", "token": unknown_kid_token, "outcome": "rejected", "reason": "signature" }
+            { "name": "unknown_kid", "token": unknown_kid_token, "outcome": "rejected", "reason": "signature" },
+            { "name": "wrong_audience_different_project", "token": wrong_aud_token, "outcome": "rejected", "reason": "wrong_audience" }
         ]
     });
 

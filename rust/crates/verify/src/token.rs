@@ -25,6 +25,14 @@ pub enum RejectReason {
     WrongIssuer,
     #[error("exp is in the past")]
     Expired,
+    /// `aud` is the token's project id (`docs/integration.md`). A correctly-signed token issued
+    /// for a different project must not verify here — cross-project audience confusion.
+    #[error("aud does not match the configured audience (project id)")]
+    WrongAudience,
+    /// The signature verified and `typ` was right, but the claims don't deserialize as
+    /// `AccessClaims` at all (missing a required field, wrong type, ...).
+    #[error("claims did not deserialize as AccessClaims")]
+    MalformedClaims,
 }
 
 #[derive(Debug, Error)]
@@ -36,11 +44,13 @@ pub enum VerifyError {
 }
 
 /// The pure rule, independent of fetching: given a JWK Set that already contains the right key
-/// (or doesn't), does this token verify as a centarisone access token right now?
+/// (or doesn't), does this token verify as a centarisone access token right now, for
+/// `expected_audience` (the consuming product's project id)?
 pub(crate) fn verify_with_jwks(
     token: &str,
     jwks: &JwkSet,
     configured_issuer: &str,
+    expected_audience: &str,
     now: i64,
 ) -> Result<AccessClaims, VerifyError> {
     let outcome = centarisone_core::verify_signature(token, jwks);
@@ -58,11 +68,14 @@ pub(crate) fn verify_with_jwks(
         return Err(RejectReason::WrongTyp.into());
     }
 
-    let access_claims: AccessClaims =
-        serde_json::from_value(claims).map_err(|_| VerifyError::from(RejectReason::WrongTyp))?;
+    let access_claims: AccessClaims = serde_json::from_value(claims)
+        .map_err(|_| VerifyError::from(RejectReason::MalformedClaims))?;
 
     if access_claims.iss != configured_issuer {
         return Err(RejectReason::WrongIssuer.into());
+    }
+    if access_claims.aud != expected_audience {
+        return Err(RejectReason::WrongAudience.into());
     }
     if access_claims.exp <= now {
         return Err(RejectReason::Expired.into());
@@ -77,24 +90,40 @@ type JwksFetchFn = Box<dyn Fn() -> Result<JwkSet, centarisone_core::CoreError> +
 /// construction, and the JWKS is cached (bounded TTL, refreshed once on an unknown `kid`).
 pub struct Verifier {
     issuer: String,
+    /// The consuming product's project id — every token's `aud` must equal this exactly
+    /// (`docs/integration.md`: "Access token pengguna ... Audience yang diharapkan: ID
+    /// project").
+    audience: String,
     cache: Mutex<CachedJwks<JwksFetchFn>>,
 }
 
 impl Verifier {
-    /// `issuer_url` is the only configuration needed — the authorize/token/JWKS endpoints all
-    /// come from `<issuer_url>/.well-known/openid-configuration`, never hardcoded here.
+    /// `issuer_url` and `audience` (this product's centarisone project id) are the only
+    /// configuration needed — the authorize/token/JWKS endpoints all come from
+    /// `<issuer_url>/.well-known/openid-configuration`, never hardcoded here.
     pub fn new(
         issuer_url: &str,
+        audience: impl Into<String>,
         http: impl HttpFetch + Send + Sync + 'static,
     ) -> Result<Self, VerifyError> {
         let http = Arc::new(http);
-        let discovery_url = format!(
-            "{}/.well-known/openid-configuration",
-            issuer_url.trim_end_matches('/')
-        );
+        let issuer_url = issuer_url.trim_end_matches('/');
+        let discovery_url = format!("{issuer_url}/.well-known/openid-configuration");
         let resp = http.get(&discovery_url)?;
         check_status(&discovery_url, resp.status)?;
         let discovery = parse_discovery(&resp.body)?;
+
+        // OIDC Discovery 1.0 §4.3: the document's `issuer` must equal the URL it was fetched
+        // from, or a response from the wrong (or a compromised) server could redirect trust
+        // elsewhere.
+        if discovery.issuer.trim_end_matches('/') != issuer_url {
+            return Err(VerifyError::Core(
+                centarisone_core::CoreError::IssuerMismatch {
+                    configured: issuer_url.to_string(),
+                    discovered: discovery.issuer,
+                },
+            ));
+        }
 
         let jwks_uri = discovery.jwks_uri;
         let http_for_cache = http.clone();
@@ -106,6 +135,7 @@ impl Verifier {
 
         Ok(Self {
             issuer: discovery.issuer,
+            audience: audience.into(),
             cache: Mutex::new(CachedJwks::new(JWKS_CACHE_TTL_SECS, fetch)),
         })
     }
@@ -121,7 +151,7 @@ impl Verifier {
         };
         let one = JwkSet { keys: vec![jwk] };
         let now = now_secs();
-        verify_with_jwks(token, &one, &self.issuer, now)
+        verify_with_jwks(token, &one, &self.issuer, &self.audience, now)
     }
 }
 
@@ -163,6 +193,7 @@ mod tests {
     #[derive(serde::Deserialize)]
     struct Fixture {
         configured_issuer: String,
+        configured_audience: String,
         now: i64,
         jwks: JwkSet,
         cases: Vec<Case>,
@@ -186,6 +217,7 @@ mod tests {
             "wrong_typ" => RejectReason::WrongTyp,
             "wrong_issuer" => RejectReason::WrongIssuer,
             "expired" => RejectReason::Expired,
+            "wrong_audience" => RejectReason::WrongAudience,
             other => panic!("unknown reason {other:?} in fixture"),
         }
     }
@@ -196,7 +228,13 @@ mod tests {
         assert!(!fx.cases.is_empty());
 
         for case in &fx.cases {
-            let result = verify_with_jwks(&case.token, &fx.jwks, &fx.configured_issuer, fx.now);
+            let result = verify_with_jwks(
+                &case.token,
+                &fx.jwks,
+                &fx.configured_issuer,
+                &fx.configured_audience,
+                fx.now,
+            );
             match case.outcome.as_str() {
                 "ok" => {
                     let claims = result

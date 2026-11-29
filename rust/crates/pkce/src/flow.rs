@@ -10,11 +10,12 @@ use centarisone_core::{
     verify_signature,
 };
 use serde::{Deserialize, Serialize};
+use subtle::ConstantTimeEq;
 use thiserror::Error;
 use url::Url;
 
 use crate::challenge::{code_challenge_s256, generate_code_verifier, generate_opaque_token};
-use crate::redirect::is_literal_localhost;
+use crate::redirect::{is_literal_localhost, is_loopback_http_uri};
 
 /// A JWKS cache's bounded TTL — see `centarisone-verify`'s `token.rs` for the same constant and
 /// rationale (matches centarisone's own documented client-side cache).
@@ -26,6 +27,11 @@ pub enum PkceError {
         "redirect_uri uses the literal hostname localhost; use 127.0.0.1 or ::1 instead (RFC 8252 8.3)"
     )]
     LocalhostRedirect,
+    /// `redirect_uri` is neither `http://127.0.0.1` nor `http://[::1]` (any port) — includes a
+    /// fully remote host, `https`, or anything else outside the loopback allowlist
+    /// (`spec/pkce/redirect-uri.md`).
+    #[error("redirect_uri is not a loopback (127.0.0.1 or ::1) http URI")]
+    NonLoopbackRedirect,
     /// Checked before any network call — a forged or crossed-attempt callback must not spend
     /// the authorization code.
     #[error("state does not match the one begin_login generated")]
@@ -109,13 +115,21 @@ impl<Http: HttpFetch + Send + Sync + 'static> PkceClient<Http> {
     /// `/oauth/v2/keys` or similar — always read from `<issuer_url>/.well-known/openid-configuration`.
     pub fn new(issuer_url: &str, client_id: &str, http: Http) -> Result<Self, PkceError> {
         let http = Arc::new(http);
-        let discovery_url = format!(
-            "{}/.well-known/openid-configuration",
-            issuer_url.trim_end_matches('/')
-        );
+        let issuer_url = issuer_url.trim_end_matches('/');
+        let discovery_url = format!("{issuer_url}/.well-known/openid-configuration");
         let resp = http.get(&discovery_url)?;
         check_status(&discovery_url, resp.status)?;
         let discovery = parse_discovery(&resp.body)?;
+
+        // OIDC Discovery 1.0 §4.3: the document's `issuer` must equal the URL it was fetched
+        // from.
+        if discovery.issuer.trim_end_matches('/') != issuer_url {
+            return Err(CoreError::IssuerMismatch {
+                configured: issuer_url.to_string(),
+                discovered: discovery.issuer,
+            }
+            .into());
+        }
 
         let jwks_uri = discovery.jwks_uri;
         let http_for_cache = http.clone();
@@ -143,6 +157,9 @@ impl<Http: HttpFetch + Send + Sync + 'static> PkceClient<Http> {
     ) -> Result<LoginAttempt, PkceError> {
         if is_literal_localhost(redirect_uri) {
             return Err(PkceError::LocalhostRedirect);
+        }
+        if !is_loopback_http_uri(redirect_uri) {
+            return Err(PkceError::NonLoopbackRedirect);
         }
 
         let state = generate_opaque_token();
@@ -178,7 +195,7 @@ impl<Http: HttpFetch + Send + Sync + 'static> PkceClient<Http> {
         code: &str,
         returned_state: &str,
     ) -> Result<TokenSet, PkceError> {
-        if returned_state.is_empty() || returned_state != attempt.state {
+        if returned_state.is_empty() || !ct_str_eq(returned_state, &attempt.state) {
             return Err(PkceError::StateMismatch);
         }
 
@@ -224,8 +241,15 @@ impl<Http: HttpFetch + Send + Sync + 'static> PkceClient<Http> {
             _ => return Err(PkceError::IdTokenInvalid),
         };
         let nonce_claim = claims.get("nonce").and_then(|v| v.as_str());
-        Ok(nonce_claim == Some(expected_nonce))
+        Ok(nonce_claim.is_some_and(|n| ct_str_eq(n, expected_nonce)))
     }
+}
+
+/// Constant-time equality for `state`/`nonce` comparisons — these are security-sensitive
+/// secrets this crate itself generated, so a timing side-channel on the comparison is worth
+/// closing even though neither is logged or otherwise exposed.
+fn ct_str_eq(a: &str, b: &str) -> bool {
+    a.as_bytes().ct_eq(b.as_bytes()).into()
 }
 
 fn check_status(url: &str, status: u16) -> Result<(), CoreError> {
@@ -363,6 +387,46 @@ mod tests {
     }
 
     #[test]
+    fn begin_login_rejects_a_fully_remote_redirect_uri() {
+        let (http, _) = fake_http_with_id_token("whatever");
+        let c = client(http);
+        let result = c.begin_login("https://attacker.example.com/callback", &["openid"]);
+        assert!(matches!(result, Err(PkceError::NonLoopbackRedirect)));
+    }
+
+    #[test]
+    fn begin_login_rejects_https_on_loopback() {
+        let (http, _) = fake_http_with_id_token("whatever");
+        let c = client(http);
+        let result = c.begin_login("https://127.0.0.1:0/callback", &["openid"]);
+        assert!(matches!(result, Err(PkceError::NonLoopbackRedirect)));
+    }
+
+    #[derive(serde::Deserialize)]
+    struct RedirectUriCase {
+        name: String,
+        redirect_uri: String,
+        allowed: bool,
+    }
+
+    #[test]
+    fn begin_login_redirect_uri_matches_spec_fixture() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../spec/pkce/testcases/begin-login-redirect-uri.json");
+        let raw = fs::read_to_string(&path)
+            .expect("read spec/pkce/testcases/begin-login-redirect-uri.json");
+        let cases: Vec<RedirectUriCase> = serde_json::from_str(&raw).expect("parse fixture");
+        assert!(!cases.is_empty());
+
+        let (http, _) = fake_http_with_id_token("whatever");
+        let c = client(http);
+        for case in &cases {
+            let result = c.begin_login(&case.redirect_uri, &["openid"]);
+            assert_eq!(result.is_ok(), case.allowed, "case {:?}", case.name);
+        }
+    }
+
+    #[test]
     fn begin_login_builds_a_loopback_ip_authorize_url_with_s256() {
         let (http, _) = fake_http_with_id_token("whatever");
         let c = client(http);
@@ -386,8 +450,9 @@ mod tests {
             .exchange_code(&attempt, "some-code", "not-the-right-state")
             .unwrap_err();
         assert!(matches!(err, PkceError::StateMismatch));
-        // The only calls so far are discovery + the JWKS fetch at construction time, from
-        // `PkceClient::new` — never a POST to the token endpoint.
+        // The only call so far is the discovery fetch at construction time, from
+        // `PkceClient::new` (the JWKS itself is fetched lazily, on the first `find`) —
+        // never a POST to the token endpoint.
         assert!(
             !c.http
                 .calls

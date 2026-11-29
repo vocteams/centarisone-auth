@@ -48,8 +48,15 @@
       "outcome": "rejected",
       "reason": "signature",
       "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6Im5vdC1pbi1zZXQiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJwcm9qXzAxIiwiY2xpZW50X2lkIjoiYXBwXzAxIiwiZW1haWwiOiJwZXJzb25AZXhhbXBsZS5jb20iLCJleHAiOjE4MDAwMDA5MDAsImlhdCI6MTgwMDAwMDAwMCwiaXNzIjoiaHR0cHM6Ly9hdXRoLmV4YW1wbGUuY29tIiwianRpIjoianRpXzAxIiwibmFtZSI6IlBlcnNvbiIsIm9yZ19pZCI6Im9yZ18wMSIsInBlcm1pc3Npb25zIjpbInN0b2NrLnJlYWQiXSwicm9sZXMiOlsibWVtYmVyIl0sInNjb3BlIjoib3BlbmlkIGVtYWlsIHByb2ZpbGUiLCJzaWQiOiJzaWRfMDEiLCJzdWIiOiJ1c3JfMDEifQ.NxdR330QJqa5EL6hFA5_8pvfEH0nMPL_1DymKnp6QQ9QyO9w5gjmlRTigPnLFe_R7jBzDJpHkFAeiIHOsSImQviddKkRerYHLv4pr0g2ck-LCPuLX8nw9rxlul7CoJxf9hQi0JKeckHbVO4v179Dk1YA-6FzbwNu3PiiIY_i3rNeGUgEfkV9YTSQnxQ5WTCeVM6xjW5lnA-d6PhGC7Oi8SSDt6KpmaiBwsFAoWJsO_AN24eIcVt74kpSWDuylgOPafMn_hSs0ansfK-4CLsHVpYOOEqjuQsbku_QfDFNywrkx7Nh1-FEeu_5fjR_cfMIrNaMPmx3RhgtBr97RI7nMg"
+    },
+    {
+      "name": "wrong_audience_different_project",
+      "outcome": "rejected",
+      "reason": "wrong_audience",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InZlcmlmeS10ZXN0LTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJwcm9qXzk5X2FfZGlmZmVyZW50X3Byb2plY3QiLCJjbGllbnRfaWQiOiJhcHBfMDEiLCJlbWFpbCI6InBlcnNvbkBleGFtcGxlLmNvbSIsImV4cCI6MTgwMDAwMDkwMCwiaWF0IjoxODAwMDAwMDAwLCJpc3MiOiJodHRwczovL2F1dGguZXhhbXBsZS5jb20iLCJqdGkiOiJqdGlfMDEiLCJuYW1lIjoiUGVyc29uIiwib3JnX2lkIjoib3JnXzAxIiwicGVybWlzc2lvbnMiOlsic3RvY2sucmVhZCJdLCJyb2xlcyI6WyJtZW1iZXIiXSwic2NvcGUiOiJvcGVuaWQgZW1haWwgcHJvZmlsZSIsInNpZCI6InNpZF8wMSIsInN1YiI6InVzcl8wMSJ9.igHIodZxu7DK3d8JnMNMU9YBFMISrQnVtiI9MJ1yqWiD8SqaVwnsp97Rar-yHQBKG9IU4KWr_LeZQf7on11ow2P5zNNtJy5jyBP85c7GaSI85CFnBuVLJtHLcmYc6lstdDzUaCm0LKBXqCq5qXqhh83O9f_EaBaNqI0wyyZDp7kOG3LrCAJ8t7po5jCHQJRJN9s2XxSUHx71TR7_k2U1fL2IotfVA7RR4P2h1r7EOIpUjv3Q22JELbiy1aRB8N_f5PaoN51EMebfhgnopXJLfpaDxc8bdj99pUgueKtwdVe-0MGAcOq9_IM4TzdZqBdtVVMb9Cq286lHQ4E4rvPBFQ"
     }
   ],
+  "configured_audience": "proj_01",
   "configured_issuer": "https://auth.example.com",
   "jwks": {
     "keys": [

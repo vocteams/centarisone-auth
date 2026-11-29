@@ -11,7 +11,15 @@ passes `testcases/pkce-flow.json` for the parts below that don't need a live tok
 - `code_verifier` is 43–128 characters (`pkce-challenge.md`); `code_challenge_method` is always
   `S256`.
 - The redirect URI it builds the authorize URL with is a loopback URI using the literal IP
-  (`127.0.0.1` or `::1`) — never the hostname `localhost` (`redirect-uri.md`).
+  (`127.0.0.1` or `::1`) — never the hostname `localhost`, and never anything else
+  (`redirect-uri.md`). `begin_login` must reject a `redirect_uri` outright — before building any
+  URL — unless it is `http` to the literal loopback IP. This is not the same check as
+  `redirect-uri.md`'s `registered`-vs-`requested` comparison (that one compares two URIs this
+  crate doesn't control the first of); this one is a one-argument allowlist on the single
+  `redirect_uri` a caller hands to `begin_login`. `testcases/begin-login-redirect-uri.json`
+  covers it: each case gives a `redirect_uri` and whether `begin_login` should accept it
+  (`allowed: true`) or reject it (`allowed: false`) — a non-loopback host (including a fully
+  remote one), `https` on loopback, and `localhost` must all be rejected.
 
 ## `exchange_code`
 

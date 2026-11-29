@@ -14,5 +14,5 @@ mod store;
 pub use challenge::{code_challenge_s256, generate_code_verifier, generate_opaque_token};
 pub use flow::{LoginAttempt, PkceClient, PkceError, TokenSet};
 pub use loopback::{LoopbackError, Redirected, bind_loopback, wait_for_redirect};
-pub use redirect::{allows_redirect, is_literal_localhost};
+pub use redirect::{allows_redirect, is_literal_localhost, is_loopback_http_uri};
 pub use store::{InMemoryTokenStore, TokenStore};

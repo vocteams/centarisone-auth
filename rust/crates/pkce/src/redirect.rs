@@ -33,14 +33,22 @@ fn without_port(s: &str) -> Option<Url> {
     Some(u)
 }
 
-/// `true` if `uri`'s host is the literal hostname `localhost` — used to reject building an
-/// authorize request with it, since it may not resolve to loopback (RFC 8252 §8.3); callers
-/// must use `127.0.0.1` or `::1` instead.
+/// `true` if `uri`'s host is the literal hostname `localhost` — may not resolve to loopback
+/// (RFC 8252 §8.3).
 pub fn is_literal_localhost(uri: &str) -> bool {
     Url::parse(uri)
         .ok()
         .and_then(|u| u.host_str().map(|h| h.eq_ignore_ascii_case("localhost")))
         .unwrap_or(false)
+}
+
+/// `true` only for a redirect URI this crate's own authorize request may legitimately build:
+/// `http` to the literal loopback IP (`127.0.0.1` or `::1`), any port, no fragment — the
+/// allowlist a caller's own `redirect_uri` must satisfy before `begin_login` uses it. **Not**
+/// satisfied by the hostname `localhost` (use [`is_literal_localhost`] to explain that specific
+/// rejection) and **not** satisfied by any non-loopback host, including a fully remote one.
+pub fn is_loopback_http_uri(uri: &str) -> bool {
+    without_port(uri).is_some()
 }
 
 #[cfg(test)]

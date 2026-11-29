@@ -27,6 +27,18 @@
     ]
   },
   {
+    "name": "persistent_unknown_kid_does_not_refetch_repeatedly_within_ttl",
+    "ttl_secs": 300,
+    "fetches": [["a"]],
+    "steps": [
+      { "at_secs": 0, "lookup_kid": "zz", "expect_fetch_count": 1, "expect_found": false },
+      { "at_secs": 0, "lookup_kid": "zz", "expect_fetch_count": 1, "expect_found": false },
+      { "at_secs": 0, "lookup_kid": "zz", "expect_fetch_count": 1, "expect_found": false },
+      { "at_secs": 10, "lookup_kid": "zz", "expect_fetch_count": 1, "expect_found": false },
+      { "at_secs": 299, "lookup_kid": "zz", "expect_fetch_count": 1, "expect_found": false }
+    ]
+  },
+  {
     "name": "expired_ttl_refetches_even_for_a_previously_known_kid",
     "ttl_secs": 10,
     "fetches": [["a"], ["b"]],

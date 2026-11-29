@@ -15,7 +15,7 @@ each with a matching test against the JSON fixtures in `spec/verify/testcases/`.
 use centarisone_core::UreqFetch; // behind centarisone-core's `ureq-fetch` feature
 use centarisone_verify::{Verifier, check_permission, Resource};
 
-let verifier = Verifier::new("https://auth.example.com", UreqFetch)?;
+let verifier = Verifier::new("https://auth.example.com", "proj_01", UreqFetch)?;
 let claims = verifier.verify_access_token(bearer_token)?;
 
 let decision = check_permission(
@@ -31,9 +31,13 @@ if decision.allowed {
 }
 ```
 
-`Verifier::new` only takes the issuer base URL — the JWKS endpoint is read from
-`<issuer>/.well-known/openid-configuration`, never hardcoded, and the JWKS is cached with a
-bounded TTL (5 minutes) and refreshed once on an unknown `kid`.
+`Verifier::new` takes the issuer base URL and the expected audience (this product's centarisone
+project id) — the JWKS endpoint is read from `<issuer>/.well-known/openid-configuration`, never
+hardcoded, and the JWKS is cached with a bounded TTL (5 minutes) and refreshed once on an
+unknown `kid`. Construction also fails if the discovery document's own `issuer` doesn't match
+`issuer_url` (OIDC Discovery 1.0 §4.3), and every verified token's `aud` must equal the
+configured audience exactly — a correctly-signed token issued for a different project is
+rejected.
 
 ## Development
 
