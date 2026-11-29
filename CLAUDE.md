@@ -20,8 +20,8 @@ only so it can be adopted outside VOC later.
 ## Commands
 
 Added as each module lands; follow the per-language commands in `vocteams/voc-libs`'s
-`CLAUDE.md` (`cargo fmt`/`clippy`/`test` for Rust, `ruff`/`pytest` for Python,
-`pnpm build`/`test` for TS) until this repo's own are written here.
+`CLAUDE.md` (`cargo fmt`/`clippy`/`test` for Rust, `pnpm build`/`test` for TS) until this repo's
+own are written here. Python is the one exception to "same as voc-libs" — see below.
 
 ## Rules for this repo
 
@@ -40,6 +40,11 @@ Added as each module lands; follow the per-language commands in `vocteams/voc-li
   this repo is `vocteams/centarisone-auth` — see README for the full reasoning); Python
   distribution `centarisone-<lib>` in `python/<lib>`, importable as the namespace package
   `centarisone.<lib>` (so `core`/`verify`/`pkce` read the same across languages).
+- Python is a single `uv` workspace (`python/pyproject.toml`, `[tool.uv.workspace] members =
+  ["core", "verify", "pkce"]`, one `python/uv.lock`), unlike `voc-libs`'s independent per-package
+  locks — deliberate, since `verify` and `pkce` both depend on `core` and should resolve it the
+  same way locally. `uv sync`/`uv run`/`uv build` only; never `pip install -e` or a
+  poetry/setuptools flow. See `python/README.md`.
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
   or `.release-please-manifest.json` by hand, and never push a release tag yourself.
 - Every CI workflow starts with the `tree` job (voc-common-actions `tree-gate.yml`); the gate has
