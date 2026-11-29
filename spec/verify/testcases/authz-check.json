@@ -1,0 +1,66 @@
+[
+  {
+    "name": "allow_by_role",
+    "status": 200,
+    "body": "{\"code\":\"SUCCESS\",\"message\":\"Request successful\",\"data\":{\"allowed\":true,\"reason\":\"role\",\"by\":\"manager\"},\"errors\":[]}",
+    "outcome": "decision",
+    "allowed": true,
+    "reason": "role",
+    "by": "manager"
+  },
+  {
+    "name": "allow_by_policy",
+    "status": 200,
+    "body": "{\"code\":\"SUCCESS\",\"message\":\"Request successful\",\"data\":{\"allowed\":true,\"reason\":\"policy\",\"by\":\"outlet-owner\"},\"errors\":[]}",
+    "outcome": "decision",
+    "allowed": true,
+    "reason": "policy",
+    "by": "outlet-owner"
+  },
+  {
+    "name": "deny_by_policy",
+    "status": 200,
+    "body": "{\"code\":\"SUCCESS\",\"message\":\"Request successful\",\"data\":{\"allowed\":false,\"reason\":\"denied_by_policy\",\"by\":\"outlet-owner\"},\"errors\":[]}",
+    "outcome": "decision",
+    "allowed": false,
+    "reason": "denied_by_policy",
+    "by": "outlet-owner"
+  },
+  {
+    "name": "deny_no_grant",
+    "status": 200,
+    "body": "{\"code\":\"SUCCESS\",\"message\":\"Request successful\",\"data\":{\"allowed\":false,\"reason\":\"no_grant\"},\"errors\":[]}",
+    "outcome": "decision",
+    "allowed": false,
+    "reason": "no_grant",
+    "by": null
+  },
+  {
+    "name": "invalid_bearer",
+    "status": 401,
+    "body": "{\"code\":\"UNAUTHORIZED\",\"message\":\"Authentication required\",\"data\":null,\"errors\":[]}",
+    "outcome": "rejected",
+    "reason": "unauthorized"
+  },
+  {
+    "name": "no_organization_selected",
+    "status": 403,
+    "body": "{\"code\":\"FORBIDDEN\",\"message\":\"Access denied\",\"data\":null,\"errors\":[]}",
+    "outcome": "rejected",
+    "reason": "forbidden"
+  },
+  {
+    "name": "server_error",
+    "status": 500,
+    "body": "{\"code\":\"INTERNAL_ERROR\",\"message\":\"Internal server error\",\"data\":null,\"errors\":[]}",
+    "outcome": "rejected",
+    "reason": "unexpected"
+  },
+  {
+    "name": "two_hundred_but_unparseable_envelope",
+    "status": 200,
+    "body": "not json at all",
+    "outcome": "rejected",
+    "reason": "unexpected"
+  }
+]

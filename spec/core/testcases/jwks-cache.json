@@ -1,0 +1,38 @@
+[
+  {
+    "name": "fresh_hit_no_refetch",
+    "ttl_secs": 300,
+    "fetches": [["a", "b"]],
+    "steps": [
+      { "at_secs": 0, "lookup_kid": "a", "expect_fetch_count": 1, "expect_found": true },
+      { "at_secs": 10, "lookup_kid": "b", "expect_fetch_count": 1, "expect_found": true }
+    ]
+  },
+  {
+    "name": "unknown_kid_triggers_one_refetch_then_found",
+    "ttl_secs": 300,
+    "fetches": [["a"], ["a", "b"]],
+    "steps": [
+      { "at_secs": 0, "lookup_kid": "a", "expect_fetch_count": 1, "expect_found": true },
+      { "at_secs": 5, "lookup_kid": "b", "expect_fetch_count": 2, "expect_found": true }
+    ]
+  },
+  {
+    "name": "unknown_kid_still_missing_after_refetch_fails",
+    "ttl_secs": 300,
+    "fetches": [["a"], ["a"]],
+    "steps": [
+      { "at_secs": 0, "lookup_kid": "a", "expect_fetch_count": 1, "expect_found": true },
+      { "at_secs": 5, "lookup_kid": "zz", "expect_fetch_count": 2, "expect_found": false }
+    ]
+  },
+  {
+    "name": "expired_ttl_refetches_even_for_a_previously_known_kid",
+    "ttl_secs": 10,
+    "fetches": [["a"], ["b"]],
+    "steps": [
+      { "at_secs": 0, "lookup_kid": "a", "expect_fetch_count": 1, "expect_found": true },
+      { "at_secs": 11, "lookup_kid": "a", "expect_fetch_count": 2, "expect_found": false }
+    ]
+  }
+]

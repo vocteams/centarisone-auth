@@ -1,0 +1,17 @@
+[
+  {
+    "name": "rfc7636_appendix_b_vector",
+    "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
+    "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
+  },
+  {
+    "name": "min_length_43",
+    "code_verifier": "A-1_2.3~01234567890123456789012345678901234",
+    "code_challenge": "TrmUo8y9VxYzwI91l5QXZHLJW0iNBNZGruG1K2P2QCg"
+  },
+  {
+    "name": "max_length_128",
+    "code_verifier": "A-1_2.3~012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789",
+    "code_challenge": "ovkQDuyhY_iVC-n7adbqD7K8LKD9q1OlhMs98seIOZo"
+  }
+]

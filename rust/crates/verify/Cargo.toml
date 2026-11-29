@@ -1,0 +1,22 @@
+[package]
+name = "centarisone-verify"
+version = "0.1.0"
+description = "Verifies centarisone-issued access tokens and calls /api/v1/authz/check. Same contract as spec/verify."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+centarisone-core = { workspace = true, features = ["ureq-fetch"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+base64 = "0.22"
+rand_chacha = "0.10"
+rsa = { version = "0.10", features = ["pkcs1v15"] }
