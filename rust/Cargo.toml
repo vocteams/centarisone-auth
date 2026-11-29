@@ -1,0 +1,31 @@
+# One workspace for every Rust centarisone-auth library. Each crate lives in crates/<lib>, is
+# named centarisone-<lib>, and inherits edition, license and lints from here.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+# No version here: each crate keeps its own, because each is released on its own tag.
+[workspace.package]
+edition = "2024"
+license = "UNLICENSED"
+repository = "https://github.com/vocteams/centarisone-auth"
+publish = false
+
+# Register each crate here so siblings depend on it with `centarisone-<lib>.workspace = true`.
+# Path only, no version: release-please bumps the crate, and a pinned requirement here would
+# stop matching.
+[workspace.dependencies]
+centarisone-core = { path = "crates/core" }
+centarisone-verify = { path = "crates/verify" }
+centarisone-pkce = { path = "crates/pkce" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Faster incremental builds for everyday `cargo test`: full debug info is rarely needed outside
+# an actual debugger session.
+[profile.dev]
+debug = "line-tables-only"
