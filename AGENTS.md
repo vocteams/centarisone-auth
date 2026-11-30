@@ -18,9 +18,8 @@ contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC
 
 ## Commands
 
-- Rust: `cd rust && cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo clippy -p centarisone-core --no-default-features -- -D warnings && cargo test --workspace --all-features && cargo audit`
-- Python: `cd python && uv sync --locked && uv run ruff format --check . && uv run ruff check . && uv run pytest`
-- TS: `cd ts && pnpm install --frozen-lockfile && pnpm -r run build && pnpm -r run test`
+See each language's own `AGENTS.md`: [`rust/AGENTS.md`](rust/AGENTS.md),
+[`python/AGENTS.md`](python/AGENTS.md), [`ts/AGENTS.md`](ts/AGENTS.md).
 
 ## Rules for this repo
 
@@ -39,13 +38,6 @@ contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC
   this repo is `vocteams/centarisone-auth`; see README for the full reasoning); Python
   distribution `centarisone-<lib>` in `python/packages/<lib>`, importable as the namespace package
   `centarisone.<lib>` (so `core`/`verify`/`pkce` read the same across languages).
-- Python is a single `uv` workspace (`python/pyproject.toml`, `[tool.uv.workspace] members =
-  ["packages/core", "packages/verify", "packages/pkce"]`, one `python/uv.lock`) rather than
-  independent per-package locks, since `verify` and `pkce` both depend on `core` and should
-  resolve it the same way locally. The `packages/<lib>` intermediate
-  directory matches Rust's `rust/crates/<lib>` and TS's `ts/packages/<lib>`, so all three
-  languages share the shape `<lang>/<crates|packages>/<lib>/`. `uv sync`/`uv run`/`uv build`
-  only; never `pip install -e` or a poetry/setuptools flow. See `python/README.md`.
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
   or a `<lang>/.release-please-manifest.json` by hand, and never push a release tag yourself.
 - CI workflows are self-contained (`.github/workflows/*.yml`): GitHub won't let a public repo
@@ -54,7 +46,7 @@ contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC
   just runs every time instead.
 - A new library gets an entry in its language's `<lang>/release-please-config.json` and
   `<lang>/.release-please-manifest.json` in the same PR. A new language gets its own pair of
-  those files, plus a matching `release-please (<lang>)` step in `release.yml`.
+  those files, plus a matching `<lang>-release` step in `release.yml`.
 - This repo is **public**. Its pre-public security review is done: `pkce` has no embedded client
   secret, and the git history carries no internal-only endpoint or test credential.
 - Comments and READMEs in English; comments explain why. Every package has its own short README.
