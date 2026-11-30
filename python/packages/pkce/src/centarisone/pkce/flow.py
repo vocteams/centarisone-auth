@@ -15,6 +15,7 @@ from centarisone.core import (
     HttpStatusError,
     IssuerMismatchError,
     JwkSet,
+    UnknownKidError,
     header_kid,
 )
 from centarisone.core import parse_discovery as core_parse_discovery
@@ -229,7 +230,7 @@ class PkceClient:
             raise IdTokenInvalid
         try:
             jwk = self._jwks_cache.find(kid)
-        except Exception as e:
+        except UnknownKidError as e:
             raise IdTokenInvalid from e
         one = JwkSet(keys=[jwk])
         outcome = core_verify_signature(id_token, one)

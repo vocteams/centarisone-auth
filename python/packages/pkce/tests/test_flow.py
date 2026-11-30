@@ -33,14 +33,6 @@ def _begin_login_cases():
     return json.loads((SPEC_DIR / "begin-login-redirect-uri.json").read_text())
 
 
-@pytest.mark.parametrize("case", _state_cases(), ids=lambda c: c["name"])
-def test_state_check_matches_spec_fixture(case):
-    """Pure rule check: on a mismatch, exchange_code must reject before any network call."""
-    state_matches = bool(case["returned_state"]) and case["returned_state"] == case["attempt_state"]
-    outcome = "proceeds" if state_matches else "state_mismatch"
-    assert outcome == case["expect_outcome"], f"case {case['name']!r}"
-
-
 class FakeHttp:
     """A fake HTTP backend serving a fixed discovery doc + JWKS + token response from an
     in-process RSA key — never a network call. Records every URL it was asked to fetch, so a
@@ -104,6 +96,38 @@ def _fake_http_with_id_token(nonce: str) -> tuple[FakeHttp, str]:
 
 def _client(http: FakeHttp) -> PkceClient:
     return PkceClient(ISSUER, "app_01", http.get, http.post_form)
+
+
+@pytest.mark.parametrize("case", _state_cases(), ids=lambda c: c["name"])
+def test_state_check_matches_spec_fixture(case):
+    """Drives `exchange_code` itself (not a re-derivation of the fixture's own fields): on a
+    mismatch it must reject with `StateMismatch` before any network call; on a match it must
+    proceed past the state check (and reach the token endpoint)."""
+    http, _ = _fake_http_with_id_token("whatever-nonce")
+    client = _client(http)
+    attempt = client.begin_login("http://127.0.0.1:0/callback", ["openid"])
+    attempt.state = case["attempt_state"]
+
+    if case["expect_outcome"] == "state_mismatch":
+        with pytest.raises(StateMismatch):
+            client.exchange_code(attempt, "some-code", case["returned_state"])
+        assert not any(url.endswith("/oauth/v2/token") for url in http.calls), (
+            f"case {case['name']!r}: token endpoint must not be called on a state mismatch"
+        )
+    else:
+        assert case["expect_outcome"] == "proceeds", f"case {case['name']!r}: unknown expect_outcome"
+        try:
+            client.exchange_code(attempt, "some-code", case["returned_state"])
+        except StateMismatch:
+            pytest.fail(f"case {case['name']!r}: exchange_code raised StateMismatch on a matching state")
+        except PkceError:
+            # Anything past the state check (e.g. a nonce mismatch, since this fixture's id
+            # token nonce doesn't match the attempt's randomly generated one) is fine here —
+            # this test only cares that the state check let it through.
+            pass
+        assert any(url.endswith("/oauth/v2/token") for url in http.calls), (
+            f"case {case['name']!r}: expected exchange_code to reach the token endpoint"
+        )
 
 
 def test_begin_login_rejects_literal_localhost():

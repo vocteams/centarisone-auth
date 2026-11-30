@@ -7,7 +7,14 @@ import time
 from collections.abc import Callable
 from enum import StrEnum
 
-from centarisone.core import CachedJwks, HttpStatusError, IssuerMismatchError, JwkSet, header_kid
+from centarisone.core import (
+    CachedJwks,
+    HttpStatusError,
+    IssuerMismatchError,
+    JwkSet,
+    UnknownKidError,
+    header_kid,
+)
 from centarisone.core import parse_discovery as core_parse_discovery
 from centarisone.core import verify_signature as core_verify_signature
 
@@ -119,7 +126,7 @@ class Verifier:
             raise VerifyError(RejectReason.SIGNATURE)
         try:
             jwk = self._cache.find(kid)
-        except Exception as e:
+        except UnknownKidError as e:
             raise VerifyError(RejectReason.SIGNATURE) from e
         one = JwkSet(keys=[jwk])
         return verify_with_jwks(token, one, self._issuer, self._audience, _now_secs())

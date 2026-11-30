@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from centarisone.core import CachedJwks, Jwk, JwkSet
+from centarisone.core import CachedJwks, Jwk, JwkSet, UnknownKidError
 
 FIXTURE = Path(__file__).parents[4] / "spec" / "core" / "testcases" / "jwks-cache.json"
 
@@ -40,7 +40,7 @@ def test_matches_spec_fixture(case):
         try:
             cache.find(step["lookup_kid"])
             found = True
-        except Exception:
+        except UnknownKidError:
             found = False
         assert found == step["expect_found"], f"case {case['name']!r} step at {step['at_secs']}"
         assert cache.fetch_count == step["expect_fetch_count"], (
