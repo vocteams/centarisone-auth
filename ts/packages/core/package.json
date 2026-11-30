@@ -1,6 +1,6 @@
 {
   "name": "@vocteams/centarisone-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared plumbing for centarisone-verify and centarisone-pkce: OIDC discovery, JWKS fetch/cache with refresh-on-unknown-kid, and JWT (RS256) signature verification.",
   "license": "UNLICENSED",
   "type": "module",
