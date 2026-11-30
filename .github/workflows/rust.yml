@@ -1,7 +1,5 @@
 name: rust
 
-# Runs only when Rust code or the shared spec changes.
-#
 # Self-contained: a public repo can't call a reusable workflow kept in a private one.
 on:
   push:

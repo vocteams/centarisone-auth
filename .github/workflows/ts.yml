@@ -1,7 +1,5 @@
 name: ts
 
-# Runs only when TypeScript code or the shared spec changes.
-#
 # Self-contained: a public repo can't call a reusable workflow kept in a private one.
 on:
   push:
