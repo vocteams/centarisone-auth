@@ -36,6 +36,21 @@
       "release-type": "python",
       "component": "python/pkce",
       "package-name": "centarisone-pkce"
+    },
+    "ts/packages/core": {
+      "release-type": "node",
+      "component": "ts/core",
+      "package-name": "@vocteams/centarisone-core"
+    },
+    "ts/packages/verify": {
+      "release-type": "node",
+      "component": "ts/verify",
+      "package-name": "@vocteams/centarisone-verify"
+    },
+    "ts/packages/pkce": {
+      "release-type": "node",
+      "component": "ts/pkce",
+      "package-name": "@vocteams/centarisone-pkce"
     }
   }
 }

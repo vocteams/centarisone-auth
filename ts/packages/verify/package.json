@@ -1,0 +1,38 @@
+{
+  "name": "@vocteams/centarisone-verify",
+  "version": "0.1.0",
+  "description": "Verifies centarisone-issued access tokens (JWKS, iss, aud, typ, exp) and calls /api/v1/authz/check for conditional/policy decisions. For backend APIs.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vocteams/centarisone-auth.git",
+    "directory": "ts/packages/verify"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vocteams/centarisone-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
