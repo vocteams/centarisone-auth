@@ -8,7 +8,7 @@ or PR.
 
 Report it through GitHub's private vulnerability reporting for this repository:
 [github.com/vocteams/centarisone-auth/security/advisories/new](https://github.com/vocteams/centarisone-auth/security/advisories/new).
-This opens a private draft advisory visible only to you and the repository maintainers — nothing
+This opens a private draft advisory visible only to you and the repository maintainers. Nothing
 is public until a fix ships and the advisory is published.
 
 If that link refuses to open a form (private vulnerability reporting isn't enabled for this

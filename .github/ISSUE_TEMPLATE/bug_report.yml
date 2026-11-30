@@ -67,6 +67,6 @@ body:
     id: context
     attributes:
       label: Additional context
-      description: Anything else that might help — logs with secrets/tokens redacted, related issues, etc.
+      description: Anything else that might help, such as logs with secrets/tokens redacted or related issues.
     validations:
       required: false

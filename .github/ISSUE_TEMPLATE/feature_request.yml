@@ -17,7 +17,7 @@ body:
         - core
         - verify
         - pkce
-        - spec (contract change — needs a spec version bump)
+        - spec (contract change, needs a spec version bump)
         - new library
     validations:
       required: true
