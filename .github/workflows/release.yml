@@ -33,12 +33,31 @@ jobs:
           client-id: ${{ vars.VOC_RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.VOC_RELEASE_APP_KEY }}
 
-      - name: release-please
+      # One release-please run per language, each with its own config/manifest file, so a
+      # Release PR in one language never conflicts with one in another (they used to share a
+      # single root manifest.json that every PR rewrote in full).
+      - name: rust-release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ steps.token.outputs.token }}
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+          config-file: rust/release-please-config.json
+          manifest-file: rust/.release-please-manifest.json
+          target-branch: main
+
+      - name: python-release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.token.outputs.token }}
+          config-file: python/release-please-config.json
+          manifest-file: python/.release-please-manifest.json
+          target-branch: main
+
+      - name: ts-release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.token.outputs.token }}
+          config-file: ts/release-please-config.json
+          manifest-file: ts/.release-please-manifest.json
           target-branch: main
 
   # release-please never regenerates python/uv.lock, so a Python Release PR's `uv sync --locked`

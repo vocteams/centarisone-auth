@@ -2,8 +2,7 @@
 
 Client libraries for centarisone's auth, in several languages, so any API or app can verify
 centarisone tokens/sessions and permissions, or log a user in via OIDC. One cross-language
-contract in `spec/`, same pattern as `voc-libs` (`vocteams/voc-libs`), but scoped to centarisone
-only so it can be adopted outside VOC later.
+contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC later.
 
 > Status: Rust (`core`, `verify`, `pkce`) shipped. Python and TS are still scaffolding.
 
@@ -20,8 +19,7 @@ only so it can be adopted outside VOC later.
 ## Commands
 
 - Rust: `cd rust && cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo clippy -p centarisone-core --no-default-features -- -D warnings && cargo test --workspace --all-features && cargo audit`
-- Python and TS: not built yet; follow the per-language commands in `vocteams/voc-libs`'s
-  `CLAUDE.md` once they land. Python is the one exception to "same as voc-libs": see below.
+- Python and TS: not built yet; each language's command will be documented here once it lands.
 
 ## Rules for this repo
 
@@ -41,22 +39,23 @@ only so it can be adopted outside VOC later.
   distribution `centarisone-<lib>` in `python/packages/<lib>`, importable as the namespace package
   `centarisone.<lib>` (so `core`/`verify`/`pkce` read the same across languages).
 - Python is a single `uv` workspace (`python/pyproject.toml`, `[tool.uv.workspace] members =
-  ["packages/core", "packages/verify", "packages/pkce"]`, one `python/uv.lock`), unlike
-  `voc-libs`'s independent per-package locks (deliberate, since `verify` and `pkce` both depend
-  on `core` and should resolve it the same way locally). The `packages/<lib>` intermediate
+  ["packages/core", "packages/verify", "packages/pkce"]`, one `python/uv.lock`) rather than
+  independent per-package locks, since `verify` and `pkce` both depend on `core` and should
+  resolve it the same way locally. The `packages/<lib>` intermediate
   directory matches Rust's `rust/crates/<lib>` and TS's `ts/packages/<lib>`, so all three
   languages share the shape `<lang>/<crates|packages>/<lib>/`. `uv sync`/`uv run`/`uv build`
   only; never `pip install -e` or a poetry/setuptools flow. See `python/README.md`.
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
-  or `.release-please-manifest.json` by hand, and never push a release tag yourself.
+  or a `<lang>/.release-please-manifest.json` by hand, and never push a release tag yourself.
 - CI workflows are self-contained (`.github/workflows/*.yml`), not calling
   `vocteams/voc-common-actions`'s reusable workflows: this repo is public, and GitHub does not
   allow a public repository to call a reusable workflow stored in a private one. This includes
   dropping the `tree` job (`tree-gate.yml`'s skip-on-already-tested-tree optimization) for the
   same reason: GitHub-hosted minutes are free and unlimited for a public repo, so each gate just
   runs every time instead.
-- A new library, or a new language for one, gets an entry in `release-please-config.json` and
-  `.release-please-manifest.json` in the same PR.
+- A new library gets an entry in its language's `<lang>/release-please-config.json` and
+  `<lang>/.release-please-manifest.json` in the same PR. A new language gets its own pair of
+  those files, plus a matching `release-please (<lang>)` step in `release.yml`.
 - This repo is **public**. Its pre-public security review is done: `pkce` has no embedded client
   secret, and the git history carries no internal-only endpoint or test credential.
 - Comments and READMEs in English; comments explain why. Every package has its own short README.

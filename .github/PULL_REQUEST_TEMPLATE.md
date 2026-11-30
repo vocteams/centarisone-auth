@@ -15,7 +15,7 @@
 - [ ] If `spec/<lib>/` changed: the spec version was bumped and every language's test vectors
       were updated to match
 - [ ] If a new library, or a new language for an existing one, was added: it has an entry in
-      `release-please-config.json` and `.release-please-manifest.json`
+      that language's `release-please-config.json` and `.release-please-manifest.json`
 - [ ] No client secret, token, or authorization code is logged or embedded (`pkce` especially:
       it targets clients that cannot hold a secret)
 - [ ] No new token claim was invented outside centarisone's own contract (`org_id`, `roles`,

@@ -26,9 +26,8 @@ every language: it means two services disagree about whether the same request is
 centarisone-auth keeps one contract in [`spec/`](spec/), with JSON test vectors every language
 runs against, so Rust, Python, and TypeScript reject the same malformed token, the same
 mismatched `state`, and the same unknown `kid` the same way. It wraps centarisone's own protocol
-only, not a general-purpose auth framework, the same pattern as
-[`voc-libs`](https://github.com/vocteams/voc-libs) but scoped tighter so it can be adopted
-outside VOC later without pulling in unrelated shared code.
+only, not a general-purpose auth framework, scoped tight enough to be adopted outside VOC later
+without pulling in unrelated shared code.
 
 ## Overview
 
@@ -50,7 +49,7 @@ Rust crates and the Python distribution use plain `centarisone-<lib>` names (`ce
 package `centarisone.<lib>` so imports read the same shape as the Rust/TS names. The TS packages
 are scoped `@vocteams/centarisone-<lib>`, **not** `@centarisone/<lib>`: this repo publishes to
 GitHub Packages (`npm.pkg.github.com`), which requires the npm scope to match the GitHub account
-that owns the publishing repo, `vocteams`, same as `voc-libs`'s `@vocteams/http`. A `@centarisone`
+that owns the publishing repo, `vocteams`. A `@centarisone`
 scope would need either a separate `centarisone` GitHub org/npm org, or publishing to the public
 npm registry instead; revisit if this repo is ever spun out under its own org.
 

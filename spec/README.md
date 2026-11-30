@@ -1,9 +1,8 @@
 # spec
 
-The cross-language contract, same convention as `vocteams/voc-libs`'s `spec/`. Each `<lib>/`
-holds the behavior as Markdown and the shared test vectors every language implementation must
-pass, in `<lib>/testcases/*.json`. Change the spec first; change vectors only with a spec
-version bump.
+The cross-language contract. Each `<lib>/` holds the behavior as Markdown and the shared test
+vectors every language implementation must pass, in `<lib>/testcases/*.json`. Change the spec
+first; change vectors only with a spec version bump.
 
 - `core/`: OIDC discovery document parsing (`discovery.md`), JWKS cache/refresh-on-unknown-`kid`
   (`jwks-cache.md`), and JWT signature verification (`jwt-verify.md`), shared by `verify` and

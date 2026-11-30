@@ -1,9 +1,8 @@
 # python
 
-A `uv` workspace (Astral), not independent per-package projects like `vocteams/voc-libs`'s
-`python/` (each of its packages has its own `uv.lock`). Here `core`, `verify` and `pkce` share
-one workspace lock, since `verify` and `pkce` both depend on `core` and should resolve it the
-same way during local dev. Members live under `packages/`, matching Rust's `rust/crates/<lib>`
+A `uv` workspace (Astral), not independent per-package projects. `core`, `verify` and `pkce`
+share one workspace lock, since `verify` and `pkce` both depend on `core` and should resolve it
+the same way during local dev. Members live under `packages/`, matching Rust's `rust/crates/<lib>`
 and TS's `ts/packages/<lib>` so all three languages share the shape
 `<lang>/<crates|packages>/<lib>/`:
 
