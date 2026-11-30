@@ -210,7 +210,7 @@ describe('PkceClient.exchangeCode (spec/pkce/pkce-flow.md)', () => {
     expect_outcome: 'proceeds' | 'state_mismatch';
   }
 
-  it('matches spec/pkce/testcases/pkce-flow.json state-check cases', () => {
+  it('matches spec/pkce/testcases/pkce-flow.json state-check cases', async () => {
     const fixturePath = fileURLToPath(
       new URL('../../../../spec/pkce/testcases/pkce-flow.json', import.meta.url),
     );
@@ -218,10 +218,44 @@ describe('PkceClient.exchangeCode (spec/pkce/pkce-flow.md)', () => {
     expect(cases.length).toBeGreaterThan(0);
 
     for (const testCase of cases) {
-      const stateMatches =
-        testCase.returned_state !== '' && testCase.returned_state === testCase.attempt_state;
-      const outcome = stateMatches ? 'proceeds' : 'state_mismatch';
-      expect(outcome, `case ${testCase.name}`).toBe(testCase.expect_outcome);
+      // Fresh client/http per case so each case's call log (used to prove the state check runs
+      // before any network call) can't be polluted by an earlier case.
+      const { http } = fakeHttpWithIdToken('whatever');
+      const c = await client(http);
+      const attempt = new LoginAttempt({
+        authorizeUrl: 'http://example.invalid/authorize',
+        redirectUri: 'http://127.0.0.1:0/callback',
+        state: testCase.attempt_state,
+        nonce: 'whatever',
+        codeVerifier: 'x'.repeat(64),
+      });
+
+      let caught: unknown;
+      try {
+        await c.exchangeCode(attempt, 'some-code', testCase.returned_state);
+      } catch (err) {
+        caught = err;
+      }
+      const tokenEndpointCalls = http.calls.filter((u) => u.endsWith('/oauth/v2/token')).length;
+
+      if (testCase.expect_outcome === 'state_mismatch') {
+        expect(caught, `case ${testCase.name}`).toBeInstanceOf(PkceError);
+        expect((caught as PkceError).kind, `case ${testCase.name}`).toBe('state_mismatch');
+        expect(tokenEndpointCalls, `case ${testCase.name}: token endpoint must not be called`).toBe(
+          0,
+        );
+      } else {
+        // "proceeds" only asserts the state check itself didn't reject and the token endpoint
+        // was reached — a later stage (e.g. nonce verification) failing is covered by the
+        // dedicated nonce-mismatch test above, not this fixture.
+        if (caught instanceof PkceError) {
+          expect(caught.kind, `case ${testCase.name}`).not.toBe('state_mismatch');
+        }
+        expect(
+          tokenEndpointCalls,
+          `case ${testCase.name}: token endpoint should have been called`,
+        ).toBeGreaterThan(0);
+      }
     }
   });
 });
