@@ -8,3 +8,11 @@ Kept free of any particular HTTP client: `CachedJwks` takes an injected fetch fu
 pure parsing/crypto here stays testable with fixture JSON and no network.
 
 See `spec/core/` in the repo root for the behavior contract this package implements.
+
+## Consuming
+
+```bash
+pnpm add @vocteams/centarisone-core
+```
+
+Published to GitHub Packages (`npm.pkg.github.com`) on each `ts/core/vX.Y.Z` tag.

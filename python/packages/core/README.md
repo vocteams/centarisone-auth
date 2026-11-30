@@ -11,6 +11,14 @@ An HTTP fetch is injected as a plain callable (`Callable[[str], tuple[int, str]]
 `(status, body)`) rather than hardcoded, so the parsing/crypto here stays testable offline — see
 `rust/crates/core`'s `HttpFetch` trait for the same idea in Rust.
 
+## Consuming
+
+Not published to PyPI. Pin the release tag directly:
+
+```bash
+uv add "centarisone-core @ git+https://github.com/vocteams/centarisone-auth@python/core/v0.1.0#subdirectory=python/packages/core"
+```
+
 ## Install / test
 
 From `python/`: `uv sync`, then `uv run --package centarisone-core pytest` (or `cd

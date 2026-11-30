@@ -49,6 +49,14 @@ Services on macOS, Credential Manager/DPAPI on Windows, e.g. via the `keyring` c
 see the trait's doc comment. No plaintext-file implementation ships here, and one added later
 must be named and opted into explicitly as insecure/for-tests-only.
 
+## Consuming
+
+Not published to crates.io. Pin the release tag directly:
+
+```toml
+centarisone-pkce = { git = "https://github.com/vocteams/centarisone-auth", tag = "rust/pkce/v0.1.0" }
+```
+
 ## Development
 
 From `rust/`:

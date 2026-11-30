@@ -31,6 +31,14 @@ let outcome = verify_signature(token, &JwkSet { keys: vec![jwk] });
 `verify_signature` only checks the signature and algorithm — `exp`, `iss`, `typ` and friends are
 a caller's business rule (see `centarisone-verify`).
 
+## Consuming
+
+Not published to crates.io. Pin the release tag directly:
+
+```toml
+centarisone-core = { git = "https://github.com/vocteams/centarisone-auth", tag = "rust/core/v0.1.0" }
+```
+
 ## Development
 
 From `rust/`:
