@@ -1,0 +1,11 @@
+# The owner below is the one CONTRIBUTING.md already names ("the owner approves every change"),
+# confirmed as the real code owner for these paths, not a placeholder. This file has no effect
+# until "Require review from Code Owners" is also enabled on main's branch ruleset: a separate,
+# Kage-only settings step, not part of this file.
+
+# CI plumbing: a bad change here can break every language's gate or publish flow.
+/.github/workflows/      @nandahadymulya
+
+# release-please's own config: controls versioning and tagging for every package.
+/release-please-config.json          @nandahadymulya
+/.release-please-manifest.json       @nandahadymulya
