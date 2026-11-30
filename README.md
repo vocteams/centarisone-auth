@@ -51,16 +51,6 @@ that owns the publishing repo, `vocteams`. A `@centarisone`
 scope would need either a separate `centarisone` GitHub org/npm org, or publishing to the public
 npm registry instead; revisit if this repo is ever spun out under its own org.
 
-## Structure
-
-```
-centarisone-auth/
-├── spec/<lib>/            contract (*.md) and testcases/*.json      (<lib> = core, verify, pkce)
-├── rust/crates/<lib>/     crate centarisone-<lib>
-├── python/packages/<lib>/ package centarisone-<lib>, module centarisone.<lib>
-└── ts/packages/<lib>/     package @vocteams/centarisone-<lib>
-```
-
 ## Contributing
 
 Contributions are welcome, and the owner (`@nandahadymulya`) approves every change. Licensed
