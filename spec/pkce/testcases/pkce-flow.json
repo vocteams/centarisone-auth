@@ -1,0 +1,5 @@
+[
+  { "name": "matching_state_proceeds", "attempt_state": "abc123", "returned_state": "abc123", "expect_outcome": "proceeds" },
+  { "name": "mismatched_state_rejected_before_network", "attempt_state": "abc123", "returned_state": "different", "expect_outcome": "state_mismatch" },
+  { "name": "empty_returned_state_rejected", "attempt_state": "abc123", "returned_state": "", "expect_outcome": "state_mismatch" }
+]

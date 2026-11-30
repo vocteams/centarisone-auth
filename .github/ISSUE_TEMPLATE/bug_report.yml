@@ -1,0 +1,72 @@
+name: Bug report
+description: Something in core, verify, or pkce isn't behaving as documented or as the spec says.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: library
+    attributes:
+      label: Library
+      options:
+        - core
+        - verify
+        - pkce
+        - spec (contract/test vectors)
+        - other / not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Rust
+        - Python
+        - TypeScript
+        - not language-specific
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps or a minimal code snippet that triggers the bug.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exact error message or stack trace if there is one.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      placeholder: e.g. centarisone-verify 0.2.0 / @vocteams/centarisone-pkce 0.1.3
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Language/runtime version, OS, and anything else relevant (e.g. Node 22, Python 3.12, rustc 1.83).
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Anything else that might help, such as logs with secrets/tokens redacted or related issues.
+    validations:
+      required: false

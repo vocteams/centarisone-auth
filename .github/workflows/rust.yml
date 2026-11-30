@@ -1,0 +1,86 @@
+name: rust
+
+# Runs only when Rust code or the shared spec changes.
+#
+# Self-contained, not calling vocteams/voc-common-actions's rust-gate.yml: this repo is public,
+# and GitHub does not allow a public repository to call a reusable workflow stored in a private
+# one (voc-common-actions is private, shared with other vocteams repos at the organization
+# level — but that sharing never extends to public callers, no setting changes that). The steps
+# below mirror rust-gate.yml's lint/test/audit logic directly, GitHub-hosted only (no
+# self-hosted-runner branch needed: a fork's pull_request must never reach a self-hosted
+# machine on a public repo anyway). The tree-gate skip-on-already-tested-tree optimization is
+# also dropped for the same private-repo reason — ubuntu-latest minutes are free and unlimited
+# for a public repository, so the gate just runs every time instead.
+on:
+  push:
+    branches: [main, develop]
+    paths: ['rust/**', 'spec/**', '.github/workflows/rust.yml']
+  pull_request:
+    paths: ['rust/**', 'spec/**', '.github/workflows/rust.yml']
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: rust-gate-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # With no argument, rustup installs the channel and components rust-toolchain.toml names.
+      - name: Toolchain
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: rust
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      # centarisone-core's pure crypto/parsing must build without an HTTP client.
+      - name: cargo clippy (centarisone-core, no default features)
+        run: cargo clippy -p centarisone-core --no-default-features -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace --all-features
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: rust-gate-audit-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A prebuilt binary: installing cargo-audit from source takes minutes.
+      - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+        with:
+          tool: cargo-audit
+
+      # Reads Cargo.lock only: nothing is built or fetched.
+      - name: cargo audit
+        run: cargo audit --deny yanked

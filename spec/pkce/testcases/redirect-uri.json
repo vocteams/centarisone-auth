@@ -1,0 +1,16 @@
+[
+  { "name": "exact_match", "registered": "http://127.0.0.1/callback", "requested": "http://127.0.0.1/callback", "allowed": true },
+  { "name": "any_port_on_registered_ipv4_loopback", "registered": "http://127.0.0.1/callback", "requested": "http://127.0.0.1:53124/callback", "allowed": true },
+  { "name": "any_port_on_registered_ipv6_loopback", "registered": "http://[::1]/callback", "requested": "http://[::1]:8000/callback", "allowed": true },
+  { "name": "registered_with_a_port_still_allows_another_port", "registered": "http://127.0.0.1:20010/callback", "requested": "http://127.0.0.1:61000/callback", "allowed": true },
+  { "name": "different_path_rejected", "registered": "http://127.0.0.1/callback", "requested": "http://127.0.0.1:5000/other", "allowed": false },
+  { "name": "different_query_rejected", "registered": "http://127.0.0.1/callback?x=1", "requested": "http://127.0.0.1:5000/callback?x=2", "allowed": false },
+  { "name": "different_loopback_ip_rejected", "registered": "http://127.0.0.1/callback?x=1", "requested": "http://127.0.0.2:5000/callback?x=1", "allowed": false },
+  { "name": "https_instead_of_http_rejected", "registered": "http://127.0.0.1/callback?x=1", "requested": "https://127.0.0.1:5000/callback?x=1", "allowed": false },
+  { "name": "userinfo_in_requested_rejected", "registered": "http://127.0.0.1/callback?x=1", "requested": "http://user@127.0.0.1:5000/callback?x=1", "allowed": false },
+  { "name": "fragment_in_requested_rejected", "registered": "http://127.0.0.1/callback?x=1", "requested": "http://127.0.0.1:5000/callback?x=1#f", "allowed": false },
+  { "name": "not_a_url_rejected", "registered": "http://127.0.0.1/callback?x=1", "requested": "not a url", "allowed": false },
+  { "name": "query_match_required_port_free", "registered": "http://127.0.0.1/callback?x=1", "requested": "http://127.0.0.1:5000/callback?x=1", "allowed": true },
+  { "name": "localhost_gets_no_port_exception", "registered": "http://localhost/callback", "requested": "http://localhost:5000/callback", "allowed": false },
+  { "name": "localhost_exact_match_still_allowed", "registered": "http://localhost/callback", "requested": "http://localhost/callback", "allowed": true }
+]

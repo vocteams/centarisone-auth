@@ -2,7 +2,7 @@
 
 The quality bar of `centarisone-auth`. No module has landed yet, so no row is enforced by CI
 today — this is the bar the first PR for each module must already meet. Modeled on
-`vocteams/voc-libs`'s `CONSTRAINTS.md`. Rules: [voc-wiki constraints](https://github.com/vocteams/voc-wiki/blob/main/knowledge/repo/constraints.md).
+`vocteams/voc-libs`'s `CONSTRAINTS.md`.
 
 ## Floor (always enforced, once a language lands)
 

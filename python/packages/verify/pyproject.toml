@@ -1,0 +1,27 @@
+[project]
+name = "centarisone-verify"
+version = "0.1.0"
+description = "Checks a centarisone-issued access token (JWKS, iss, exp, typ) and calls /api/v1/authz/check for conditional/policy decisions. For backend APIs."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["centarisone-core"]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.12"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/centarisone"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

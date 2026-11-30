@@ -1,0 +1,54 @@
+[
+  {
+    "name": "full_document",
+    "document": {
+      "issuer": "https://auth.example.com",
+      "authorization_endpoint": "https://auth.example.com/oauth/v2/authorize",
+      "token_endpoint": "https://auth.example.com/oauth/v2/token",
+      "jwks_uri": "https://auth.example.com/oauth/v2/keys",
+      "response_types_supported": ["code"],
+      "scopes_supported": ["openid", "email", "profile", "offline_access"]
+    },
+    "issuer": "https://auth.example.com",
+    "authorization_endpoint": "https://auth.example.com/oauth/v2/authorize",
+    "token_endpoint": "https://auth.example.com/oauth/v2/token",
+    "jwks_uri": "https://auth.example.com/oauth/v2/keys"
+  },
+  {
+    "name": "unknown_fields_ignored",
+    "document": {
+      "issuer": "https://auth.example.com",
+      "authorization_endpoint": "https://auth.example.com/oauth/v2/authorize",
+      "token_endpoint": "https://auth.example.com/oauth/v2/token",
+      "jwks_uri": "https://auth.example.com/oauth/v2/keys",
+      "some_future_field": { "nested": true }
+    },
+    "issuer": "https://auth.example.com",
+    "authorization_endpoint": "https://auth.example.com/oauth/v2/authorize",
+    "token_endpoint": "https://auth.example.com/oauth/v2/token",
+    "jwks_uri": "https://auth.example.com/oauth/v2/keys"
+  },
+  {
+    "name": "missing_jwks_uri",
+    "document": {
+      "issuer": "https://auth.example.com",
+      "authorization_endpoint": "https://auth.example.com/oauth/v2/authorize",
+      "token_endpoint": "https://auth.example.com/oauth/v2/token"
+    },
+    "error": true
+  },
+  {
+    "name": "missing_issuer",
+    "document": {
+      "authorization_endpoint": "https://auth.example.com/oauth/v2/authorize",
+      "token_endpoint": "https://auth.example.com/oauth/v2/token",
+      "jwks_uri": "https://auth.example.com/oauth/v2/keys"
+    },
+    "error": true
+  },
+  {
+    "name": "not_an_object",
+    "document": "not an object",
+    "error": true
+  }
+]

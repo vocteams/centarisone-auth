@@ -1,0 +1,30 @@
+[package]
+name = "centarisone-core"
+# Own version, not the workspace's: each library is released on its own tag, rust/core/vX.Y.Z.
+version = "0.1.0"
+description = "OIDC discovery, JWKS cache/refresh-on-unknown-kid and JWT signature verification shared by centarisone-verify and centarisone-pkce. Same contract as spec/core."
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# A sync (no tokio) HTTP fetcher built on ureq, for callers that don't want to write their own.
+# verify/pkce depend on this instead of pulling in an HTTP client themselves.
+ureq-fetch = ["dep:ureq"]
+
+[dependencies]
+base64 = "0.22"
+jsonwebtoken = { version = "9", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+ureq = { version = "2", optional = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+rand_chacha = "0.10"
+rsa = { version = "0.10", features = ["pkcs1v15"] }
