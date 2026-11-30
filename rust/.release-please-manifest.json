@@ -1,5 +1,5 @@
 {
   "rust/crates/core": "0.2.0",
-  "rust/crates/verify": "0.2.0",
+  "rust/crates/verify": "0.2.1",
   "rust/crates/pkce": "0.2.0"
 }
