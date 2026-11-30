@@ -11,7 +11,7 @@
 
 </div>
 
-# centarisone-auth
+# Centarisone Auth
 
 Client libraries for [`centarisone`](https://github.com/vocteams/centarisone)'s auth, so an API
 or app in any language can verify its tokens/sessions and permissions, or log a user in through
