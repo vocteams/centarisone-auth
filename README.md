@@ -19,28 +19,23 @@ its OIDC provider with PKCE.
 
 ### Why Centarisone Auth
 
-- **One contract, enforced everywhere**: Rust, Python and TypeScript all pass the same JSON test
-  vectors in [`spec/`](spec/), so a malformed token, a mismatched `state`, or an unknown `kid` is
-  rejected the same way in every language — no silent disagreement between services.
-- **Narrow, auditable scope**: wraps only centarisone's own protocol (OIDC discovery, JWKS, the
-  authz-check API, PKCE), not a general-purpose auth framework pulling in unrelated shared code.
-- **PKCE done safely**: CSPRNG-generated `state`/`code_verifier`, constant-time comparison on
-  callback, and a mismatched `state` or `nonce` is a hard failure, never a warning.
-- **No secrets to leak**: `pkce` never embeds a client secret (it targets clients that can't
-  hold one), and no token, code or secret is ever logged.
+Rust, Python and TypeScript all pass the same JSON test vectors in [`spec/`](spec/), so a
+malformed token, a mismatched `state`, or an unknown `kid` is rejected the same way in every
+language, with no risk of one service quietly disagreeing with another.
 
-## Overview
+- `core`: OIDC discovery, JWKS fetch/cache and JWT parsing that `verify` and `pkce` build on. Not
+  meant to be used directly by products.
+- `verify`: checks a centarisone access token (JWKS at `/oauth/v2/keys`, `iss`, `exp`, `aud`, and
+  claims like `org_id`, `roles`, `permissions`), plus a thin client for `/api/v1/authz/check`.
+  For backend APIs.
+- `pkce`: OIDC Authorization Code + PKCE (S256) for clients that cannot hold a secret. The
+  `state`/`code_verifier` come from a CSPRNG, the callback compares them in constant time, and a
+  mismatched `state` or `nonce` is a hard failure, never a warning. First consumer:
+  [`sce-launcher`](https://github.com/vocteams/sce-launcher).
 
-- `spec/<lib>/`: the contract and JSON test vectors every language implementing `<lib>` must
-  pass.
-- `core`: shared OIDC discovery, JWKS fetch/cache and JWT parsing that `verify` and `pkce` both
-  build on. Not meant to be depended on directly by products.
-- `verify`: checks a centarisone-issued access token (JWKS at `/oauth/v2/keys`, `iss`, `exp`,
-  `aud`) and the claims it carries (`org_id`, `roles`, `permissions`), plus a thin client for
-  `/api/v1/authz/check` for conditional/policy decisions. For backend APIs.
-- `pkce`: OIDC Authorization Code + PKCE (S256) client for public/native clients that cannot
-  hold a secret. First consumer: [`sce-launcher`](https://github.com/vocteams/sce-launcher).
-- One implementation per language, each released on its own tag `<language>/<lib>/vX.Y.Z`.
+It wraps only centarisone's own protocol, not a general-purpose auth framework, and none of the
+three libraries ever logs a token, code, or secret. Each ships independently, one tag per
+language per library: `<language>/<lib>/vX.Y.Z`.
 
 ## Contributing
 
