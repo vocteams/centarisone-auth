@@ -1,0 +1,27 @@
+[project]
+name = "centarisone-core"
+version = "0.1.0"
+description = "Shared plumbing for centarisone-verify and centarisone-pkce: OIDC discovery, JWKS fetch/cache with refresh-on-unknown-kid, and JWT signature verification."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["pyjwt[crypto]>=2.9"]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.12"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/centarisone"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
