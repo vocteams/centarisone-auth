@@ -1,15 +1,7 @@
 name: release
 
-# release-please keeps one Release PR per library from the Conventional Commits on main. Merging
-# that PR bumps the version, writes the library's CHANGELOG.md and pushes its tag, for example
-# rust/core/v0.2.0. Consumers pin that tag directly (git dependency); only TypeScript packages
-# also go to a registry (ts-publish.yml, on the ts/* tag).
-#
-# Self-contained, not calling vocteams/voc-common-actions's release-please.yml: this repo is
-# public, and GitHub does not allow a public repository to call a reusable workflow stored in a
-# private one. This is the same googleapis/release-please-action step release-please.yml itself
-# runs, with the GitHub App token (not GITHUB_TOKEN — a PR/tag pushed with GITHUB_TOKEN starts
-# no further workflow, so CI on the Release PR and the tag-triggered publish would never run).
+# Self-contained (GitHub won't let a public repo call voc-common-actions's private reusable
+# workflow). Uses the App token, not GITHUB_TOKEN, so the push actually triggers further CI.
 on:
   push:
     branches: [main]
@@ -33,9 +25,7 @@ jobs:
           client-id: ${{ vars.VOC_RELEASE_CLIENT_ID }}
           private-key: ${{ secrets.VOC_RELEASE_APP_KEY }}
 
-      # One release-please run per language, each with its own config/manifest file, so a
-      # Release PR in one language never conflicts with one in another (they used to share a
-      # single root manifest.json that every PR rewrote in full).
+      # One run per language: a shared root manifest meant any two Release PRs conflicted.
       - name: rust-release
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
@@ -60,8 +50,7 @@ jobs:
           manifest-file: ts/.release-please-manifest.json
           target-branch: main
 
-  # release-please never regenerates python/uv.lock, so a Python Release PR's `uv sync --locked`
-  # gate always fails. Relocks and pushes via the App token (a GITHUB_TOKEN push wouldn't retrigger it).
+  # release-please never regenerates python/uv.lock; relocks and pushes via the App token.
   sync-python-lockfile:
     needs: release
     runs-on: ubuntu-latest
