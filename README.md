@@ -17,15 +17,17 @@ Client libraries for [`centarisone`](https://github.com/vocteams/centarisone)'s 
 or app in any language can verify its tokens/sessions and permissions, or log a user in through
 its OIDC provider with PKCE.
 
-### Why centarisone-auth
+### Why Centarisone Auth
 
-A token-verification bug that only shows up in one language is worse than a bug that shows up in
-every language: it means two services disagree about whether the same request is authorized.
-centarisone-auth keeps one contract in [`spec/`](spec/), with JSON test vectors every language
-runs against, so Rust, Python, and TypeScript reject the same malformed token, the same
-mismatched `state`, and the same unknown `kid` the same way. It wraps centarisone's own protocol
-only, not a general-purpose auth framework, scoped tight enough to be adopted outside VOC later
-without pulling in unrelated shared code.
+- **One contract, enforced everywhere**: Rust, Python and TypeScript all pass the same JSON test
+  vectors in [`spec/`](spec/), so a malformed token, a mismatched `state`, or an unknown `kid` is
+  rejected the same way in every language — no silent disagreement between services.
+- **Narrow, auditable scope**: wraps only centarisone's own protocol (OIDC discovery, JWKS, the
+  authz-check API, PKCE), not a general-purpose auth framework pulling in unrelated shared code.
+- **PKCE done safely**: CSPRNG-generated `state`/`code_verifier`, constant-time comparison on
+  callback, and a mismatched `state` or `nonce` is a hard failure, never a warning.
+- **No secrets to leak**: `pkce` never embeds a client secret (it targets clients that can't
+  hold one), and no token, code or secret is ever logged.
 
 ## Overview
 
