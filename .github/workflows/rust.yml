@@ -27,7 +27,7 @@ jobs:
     if: needs.tree.outputs.tested != 'true'
     uses: vocteams/voc-common-actions/.github/workflows/rust-gate.yml@v0
     with:
-      # Self-hosted Mac runner: the organization's hosted minutes are blocked.
+      # Self-hosted Mac runner: the organization's hosted minutes are blocked (diag test).
       os: '["voc-macos"]'
       audit-runner: voc-macos
       working-directory: rust
