@@ -22,6 +22,21 @@
       "component": "rust/pkce",
       "package-name": "centarisone-pkce"
     },
+    "python/packages/core": {
+      "release-type": "python",
+      "component": "python/core",
+      "package-name": "centarisone-core"
+    },
+    "python/packages/verify": {
+      "release-type": "python",
+      "component": "python/verify",
+      "package-name": "centarisone-verify"
+    },
+    "python/packages/pkce": {
+      "release-type": "python",
+      "component": "python/pkce",
+      "package-name": "centarisone-pkce"
+    },
     "ts/packages/core": {
       "release-type": "node",
       "component": "ts/core",

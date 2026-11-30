@@ -2,6 +2,9 @@
   "rust/crates/core": "0.1.0",
   "rust/crates/verify": "0.1.0",
   "rust/crates/pkce": "0.1.0",
+  "python/packages/core": "0.1.0",
+  "python/packages/verify": "0.1.0",
+  "python/packages/pkce": "0.1.0",
   "ts/packages/core": "0.1.0",
   "ts/packages/verify": "0.1.0",
   "ts/packages/pkce": "0.1.0"
