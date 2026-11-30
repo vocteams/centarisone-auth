@@ -20,8 +20,8 @@ python/
 PyPI has no scopes, so each distribution name stays flat (`centarisone-<lib>`); the importable
 module is the namespace package `centarisone.<lib>` instead of `centarisone_<lib>`, so imports
 read the same shape as the Rust crate and TS package names. The package's own directory stays
-`packages/<lib>` only as a path; the release tag is still the flat `python/<lib>/vX.Y.Z` —
-same as Rust's `rust/<lib>/vX.Y.Z` tag despite living in `rust/crates/<lib>/`.
+`packages/<lib>` only as a path; the release tag is still the flat `python/<lib>/vX.Y.Z`, same
+as Rust's `rust/<lib>/vX.Y.Z` tag despite living in `rust/crates/<lib>/`.
 
 Commands: `uv sync` from `python/` syncs the whole workspace; `uv run --package
 centarisone-<lib> pytest` or `cd python/packages/<lib> && uv run pytest` runs one member; `uv

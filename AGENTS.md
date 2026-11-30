@@ -12,7 +12,7 @@ contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC
 - `verify`: checks a centarisone-issued access token (JWKS, `iss`, `exp`, `aud`) and calls
   `/api/v1/authz/check` for conditional/policy decisions. For backend APIs.
 - `pkce`: OIDC Authorization Code + PKCE (S256) client for public/native clients that cannot
-  hold a secret. First consumer: `vocteams/sce-launcher` (Rust/egui desktop app).
+  hold a secret.
 
 ## Commands
 
@@ -33,7 +33,7 @@ See each language's own `AGENTS.md`: [`rust/AGENTS.md`](rust/AGENTS.md),
 - Names: Rust crate `centarisone-<lib>` in `rust/crates/<lib>`; TS package
   `@vocteams/centarisone-<lib>` in `ts/packages/<lib>` (scope is `@vocteams`, not `@centarisone`:
   GitHub Packages' npm registry requires the scope to match the repo's owning GitHub account,
-  and this repo is `vocteams/centarisone-auth` — a `@centarisone` scope would need a separate
+  and this repo is `vocteams/centarisone-auth`, so a `@centarisone` scope would need a separate
   GitHub/npm org, or the public npm registry instead); Python distribution `centarisone-<lib>`
   in `python/packages/<lib>`, importable as the namespace package `centarisone.<lib>` (so
   `core`/`verify`/`pkce` read the same across languages).
@@ -41,8 +41,8 @@ See each language's own `AGENTS.md`: [`rust/AGENTS.md`](rust/AGENTS.md),
   or a `<lang>/.release-please-manifest.json` by hand, and never push a release tag yourself.
 - CI workflows are self-contained (`.github/workflows/*.yml`): GitHub won't let a public repo
   call a reusable workflow kept in a private one. This also drops the tree-gate
-  skip-on-already-tested-tree optimization — minutes are free for a public repo, so each gate
-  just runs every time instead.
+  skip-on-already-tested-tree optimization, since minutes are free for a public repo, so each
+  gate just runs every time instead.
 - A new library gets an entry in its language's `<lang>/release-please-config.json` and
   `<lang>/.release-please-manifest.json` in the same PR. A new language gets its own pair of
   those files, plus a matching `<lang>-release` step in `release.yml`.

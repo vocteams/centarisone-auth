@@ -30,8 +30,7 @@ language, with no risk of one service quietly disagreeing with another.
   For backend APIs.
 - `pkce`: OIDC Authorization Code + PKCE (S256) for clients that cannot hold a secret. The
   `state`/`code_verifier` come from a CSPRNG, the callback compares them in constant time, and a
-  mismatched `state` or `nonce` is a hard failure, never a warning. First consumer:
-  [`sce-launcher`](https://github.com/vocteams/sce-launcher).
+  mismatched `state` or `nonce` is a hard failure, never a warning.
 
 It wraps only centarisone's own protocol, not a general-purpose auth framework, and none of the
 three libraries ever logs a token, code, or secret. Each ships independently, one tag per

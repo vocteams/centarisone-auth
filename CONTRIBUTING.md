@@ -10,7 +10,7 @@ deploy: `main` and tags just mean a version is ready to use.
 
 ## Before a PR
 
-Run the checks of each language you touched — see this repo's `CLAUDE.md` for the current
+Run the checks of each language you touched. See this repo's `CLAUDE.md` for the current
 command.
 
 ## Commits and PR titles

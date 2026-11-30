@@ -4,7 +4,7 @@ The pure, network-free half of token checking: given a JWK Set and a compact JWT
 signature verify under RS256 with the key named by the JWT's `kid` header? Every language
 passes `testcases/jwt-verify.json`.
 
-`core` only checks the signature and the algorithm here — not `exp`, `iss`, `typ`, or any other
+`core` only checks the signature and the algorithm here, not `exp`, `iss`, `typ`, or any other
 claim. Those are a caller's business rule (`centarisone-verify` and `centarisone-pkce` apply
 them), because what counts as valid differs by token type (access token vs. ID token) and this
 crate must stay reusable for both.
@@ -25,7 +25,7 @@ Outcomes:
 `testcases/jwt-verify.json` carries one JWK Set (`jwks`) with two RS256 keys, `kid` `"test-1"`
 and `"test-2"`. Every token in the fixture is signed by a fixed TEST private key that exists
 only to mint these fixtures (regenerate with `cargo run -p centarisone-core --example
-gen_fixtures`, from `rust/`) — never a production key, and the private key itself is not in the
+gen_fixtures`, from `rust/`), never a production key. The private key itself is not in the
 fixture, only the public JWK Set and the resulting tokens.
 
 ## Cases

@@ -2,7 +2,7 @@
 
 A pnpm workspace, packages under `packages/`. Scope is `@vocteams`, not `@centarisone`:
 GitHub Packages' npm registry requires the scope to match the GitHub account that owns this
-repo — revisit if this repo ever moves to its own org.
+repo. Revisit if this repo ever moves to its own org.
 
 - `packages/core` → `@vocteams/centarisone-core`
 - `packages/verify` → `@vocteams/centarisone-verify`
