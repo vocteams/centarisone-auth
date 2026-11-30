@@ -4,7 +4,7 @@ Client libraries for centarisone's auth, in several languages, so any API or app
 centarisone tokens/sessions and permissions, or log a user in via OIDC. One cross-language
 contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC later.
 
-> Status: Rust (`core`, `verify`, `pkce`) shipped. Python and TS are still scaffolding.
+> Status: Rust, Python and TS (`core`, `verify`, `pkce`) all shipped.
 
 ## Modules
 
@@ -19,7 +19,8 @@ contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC
 ## Commands
 
 - Rust: `cd rust && cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo clippy -p centarisone-core --no-default-features -- -D warnings && cargo test --workspace --all-features && cargo audit`
-- Python and TS: not built yet; each language's command will be documented here once it lands.
+- Python: `cd python && uv sync --locked && uv run ruff format --check . && uv run ruff check . && uv run pytest`
+- TS: `cd ts && pnpm install --frozen-lockfile && pnpm -r run build && pnpm -r run test`
 
 ## Rules for this repo
 

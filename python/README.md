@@ -23,14 +23,11 @@ read the same shape as the Rust crate and TS package names. The package's own di
 `packages/<lib>` only as a path; the release tag is still the flat `python/<lib>/vX.Y.Z` —
 same as Rust's `rust/<lib>/vX.Y.Z` tag despite living in `rust/crates/<lib>/`.
 
-Commands (once a member exists): `uv sync` from `python/` syncs the whole workspace;
-`uv run --package centarisone-<lib> pytest` or `cd python/packages/<lib> && uv run pytest` runs
-one member; `uv build --package centarisone-<lib>` builds its wheel/sdist. No `pip install -e`
-or manual `poetry`/`setuptools` flow.
+Commands: `uv sync` from `python/` syncs the whole workspace; `uv run --package
+centarisone-<lib> pytest` or `cd python/packages/<lib> && uv run pytest` runs one member; `uv
+build --package centarisone-<lib>` builds its wheel/sdist. No `pip install -e` or manual
+`poetry`/`setuptools` flow.
 
-Publishing (open question, decide when CI for this module is actually wired): `uv publish`
-(uv's own PyPI upload) vs. `uv build` + `twine upload` — pick whichever ends up standardizing;
-nothing here depends on the choice yet since no package has a release workflow.
-
-No `pyproject.toml` exists yet anywhere in this tree — this is still scaffolding, not an
-implementation.
+Publishing: not wired. Consumers pin the git tag directly (see each package's README). If this
+ever goes to PyPI, still an open question whether that's `uv publish` or `uv build` + `twine
+upload`.

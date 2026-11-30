@@ -17,7 +17,7 @@ Client libraries for [`centarisone`](https://github.com/vocteams/centarisone)'s 
 or app in any language can verify its tokens/sessions and permissions, or log a user in through
 its OIDC provider with PKCE.
 
-> Status: Rust (`core`, `verify`, `pkce`) shipped. Python and TS are still scaffolding.
+> Status: Rust, Python and TS (`core`, `verify`, `pkce`) all shipped.
 
 ### Why centarisone-auth
 
