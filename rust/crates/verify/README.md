@@ -39,6 +39,14 @@ unknown `kid`. Construction also fails if the discovery document's own `issuer` 
 configured audience exactly — a correctly-signed token issued for a different project is
 rejected.
 
+## Consuming
+
+Not published to crates.io. Pin the release tag directly:
+
+```toml
+centarisone-verify = { git = "https://github.com/vocteams/centarisone-auth", tag = "rust/verify/v0.1.0" }
+```
+
 ## Development
 
 From `rust/`:

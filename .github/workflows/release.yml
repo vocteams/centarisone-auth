@@ -1,0 +1,21 @@
+name: release
+
+# release-please keeps one Release PR per library from the Conventional Commits on main. Merging
+# that PR bumps the version, writes the library's CHANGELOG.md and pushes its tag, for example
+# rust/core/v0.2.0. Consumers pin that tag directly (git dependency); only TypeScript packages
+# also go to a registry (ts-publish.yml, on the ts/* tag).
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: vocteams/voc-common-actions/.github/workflows/release-please.yml@v0
+    with:
+      runner: ubuntu-latest
+      app-id: ${{ vars.VOC_RELEASE_APP_ID }}
+    secrets:
+      RELEASE_APP_KEY: ${{ secrets.VOC_RELEASE_APP_KEY }}

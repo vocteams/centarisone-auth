@@ -11,6 +11,14 @@ No client secret anywhere. No token, authorization code, `state`, `code_verifier
 ever logged, including in exception messages or `repr()` — `LoginAttempt` and `TokenSet`
 override `__repr__` to redact.
 
+## Consuming
+
+Not published to PyPI. Pin the release tag directly:
+
+```bash
+uv add "centarisone-pkce @ git+https://github.com/vocteams/centarisone-auth@python/pkce/v0.1.0#subdirectory=python/packages/pkce"
+```
+
 ## Install / test
 
 From `python/`: `uv sync`, then `uv run --package centarisone-pkce pytest` (or `cd
