@@ -1,6 +1,6 @@
 [project]
 name = "centarisone-pkce"
-version = "0.1.0"
+version = "0.2.0"
 description = "OIDC Authorization Code + PKCE (S256) client for public/native clients that cannot hold a secret."
 readme = "README.md"
 requires-python = ">=3.11"
