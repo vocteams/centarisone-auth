@@ -513,14 +513,35 @@ mod tests {
         assert!(!cases.is_empty());
 
         for case in &cases {
-            let state_matches =
-                !case.returned_state.is_empty() && case.returned_state == case.attempt_state;
-            let outcome = if state_matches {
-                "proceeds"
-            } else {
-                "state_mismatch"
-            };
-            assert_eq!(outcome, case.expect_outcome, "case {:?}", case.name);
+            // Each case gets its own fresh client/attempt so one case's state can't leak into
+            // another's.
+            let attempt_nonce_placeholder = "placeholder-nonce";
+            let (http, _id_token) = fake_http_with_id_token(attempt_nonce_placeholder);
+            let c = client(http);
+            let mut attempt = c
+                .begin_login("http://127.0.0.1:0/callback", &["openid"])
+                .expect("begin_login should succeed");
+            attempt.state = case.attempt_state.clone();
+
+            match case.expect_outcome.as_str() {
+                "proceeds" => {
+                    // Only a real `Ok` proves the state check actually ran and passed; also
+                    // align the nonce so the rest of `exchange_code` can succeed too.
+                    attempt.nonce = attempt_nonce_placeholder.to_string();
+                    let result = c.exchange_code(&attempt, "some-code", &case.returned_state);
+                    assert!(result.is_ok(), "case {:?}: {:?}", case.name, result.err());
+                }
+                "state_mismatch" => {
+                    let result = c.exchange_code(&attempt, "some-code", &case.returned_state);
+                    assert!(
+                        matches!(result, Err(PkceError::StateMismatch)),
+                        "case {:?}: got {:?}",
+                        case.name,
+                        result
+                    );
+                }
+                other => panic!("case {:?}: unknown expect_outcome {other:?}", case.name),
+            }
         }
     }
 }
