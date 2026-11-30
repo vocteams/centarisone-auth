@@ -1,0 +1,32 @@
+name: python
+
+# Runs only when Python code or the shared spec changes. The gate itself lives in
+# voc-common-actions.
+on:
+  push:
+    branches: [main, develop]
+    paths: ['python/**', 'spec/**', '.github/workflows/python.yml']
+  pull_request:
+    paths: ['python/**', 'spec/**', '.github/workflows/python.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  # Skips the gate when this git tree already passed this workflow (voc-common-actions
+  # tree-gate, voc-wiki ADR 0011): the push after a squash merge and the develop → main PR pass
+  # in seconds.
+  tree:
+    uses: vocteams/voc-common-actions/.github/workflows/tree-gate.yml@v0
+    permissions:
+      contents: read
+      actions: read
+    with:
+      runs-on: voc-macos
+
+  gate:
+    needs: tree
+    if: needs.tree.outputs.tested != 'true'
+    uses: vocteams/voc-common-actions/.github/workflows/python-gate.yml@v0
+    with:
+      working-directory: python
