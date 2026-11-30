@@ -1,6 +1,6 @@
 # Contributing to centarisone-auth
 
-The owner (`@nandahadymulya`) approves every change.
+The owner approves every change (see [CODEOWNERS](.github/CODEOWNERS)).
 
 ## Branches
 

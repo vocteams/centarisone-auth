@@ -42,8 +42,8 @@ without pulling in unrelated shared code.
 
 ## Contributing
 
-Contributions are welcome, and the owner (`@nandahadymulya`) approves every change. Licensed
-under MIT: see [LICENSE](LICENSE).
+Contributions are welcome, and the owner approves every change (see
+[CODEOWNERS](.github/CODEOWNERS)). Licensed under MIT: see [LICENSE](LICENSE).
 
 - [Contributing guide](CONTRIBUTING.md)
 - [Quality bar](CONSTRAINTS.md)
