@@ -8,15 +8,13 @@ or PR.
 
 Report it through GitHub's private vulnerability reporting for this repository:
 [github.com/vocteams/centarisone-auth/security/advisories/new](https://github.com/vocteams/centarisone-auth/security/advisories/new).
-Once enabled for this repository (Settings → Code security and analysis), this opens a private
-draft advisory visible only to you and the repository maintainers — nothing is public until a fix
-ships and the advisory is published. **As of this writing, private vulnerability reporting is
-not yet enabled for this repository** — if the link above refuses to open a form, it hasn't been
-turned on yet.
+This opens a private draft advisory visible only to you and the repository maintainers — nothing
+is public until a fix ships and the advisory is published.
 
-While it isn't enabled, or if that option still isn't available to you for any other reason,
-contact the repository owner listed in [CODEOWNERS](.github/CODEOWNERS) through the contact
-method on their GitHub profile, rather than filing a public issue. Include:
+If that link refuses to open a form (private vulnerability reporting isn't enabled for this
+repository, or you don't have access), contact the repository owner listed in
+[CODEOWNERS](.github/CODEOWNERS) through the contact method on their GitHub profile instead,
+rather than filing a public issue. Include:
 
 - A description of the vulnerability and its potential impact.
 - Steps to reproduce it (a minimal repro is ideal).
