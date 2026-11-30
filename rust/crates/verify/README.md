@@ -32,11 +32,11 @@ if decision.allowed {
 ```
 
 `Verifier::new` takes the issuer base URL and the expected audience (this product's centarisone
-project id) — the JWKS endpoint is read from `<issuer>/.well-known/openid-configuration`, never
+project id). The JWKS endpoint is read from `<issuer>/.well-known/openid-configuration`, never
 hardcoded, and the JWKS is cached with a bounded TTL (5 minutes) and refreshed once on an
 unknown `kid`. Construction also fails if the discovery document's own `issuer` doesn't match
 `issuer_url` (OIDC Discovery 1.0 §4.3), and every verified token's `aud` must equal the
-configured audience exactly — a correctly-signed token issued for a different project is
+configured audience exactly: a correctly-signed token issued for a different project is
 rejected.
 
 ## Consuming

@@ -8,7 +8,7 @@ Contract: `spec/core/{discovery,jwks-cache,jwt-verify}.md`. Mirrors the public s
 `rust/crates/core`.
 
 An HTTP fetch is injected as a plain callable (`Callable[[str], tuple[int, str]]` returning
-`(status, body)`) rather than hardcoded, so the parsing/crypto here stays testable offline — see
+`(status, body)`) rather than hardcoded, so the parsing/crypto here stays testable offline. See
 `rust/crates/core`'s `HttpFetch` trait for the same idea in Rust.
 
 ## Consuming

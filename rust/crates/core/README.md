@@ -2,7 +2,7 @@
 
 Shared plumbing for `centarisone-verify` and `centarisone-pkce`: OIDC discovery document
 parsing, a JWKS cache that refreshes once on an unknown `kid`, and RS256 JWT signature
-verification. Not meant to be used directly by products — depend on `verify` or `pkce` instead.
+verification. Not meant to be used directly by products: depend on `verify` or `pkce` instead.
 
 ## Status
 
@@ -28,7 +28,7 @@ let jwk = cache.find("some-kid")?;
 let outcome = verify_signature(token, &JwkSet { keys: vec![jwk] });
 ```
 
-`verify_signature` only checks the signature and algorithm — `exp`, `iss`, `typ` and friends are
+`verify_signature` only checks the signature and algorithm. `exp`, `iss`, `typ` and friends are
 a caller's business rule (see `centarisone-verify`).
 
 ## Consuming

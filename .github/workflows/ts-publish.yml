@@ -1,17 +1,8 @@
 name: ts-publish
 
-# Publishes one TypeScript package to GitHub Packages (npm.pkg.github.com, scope @vocteams) when
-# release-please pushes its tag, e.g. ts/core/v0.1.0 publishes ts/packages/core. Only TypeScript
-# is published: Rust and Python consumers take the git tag itself (see each package's README).
-#
-# Run it by hand (workflow_dispatch from main, input `tag`) to publish an existing tag again
-# after a publish failure: the steps come from main, the code from the tag, and no release tag
-# is moved.
-#
-# Self-contained, not calling vocteams/voc-common-actions's pnpm-publish.yml: this repo is
-# public, and GitHub does not allow a public repository to call a reusable workflow stored in a
-# private one. The steps below mirror pnpm-publish.yml's logic directly, specialized to this
-# repo's fixed tag-prefix (ts/) and packages directory (ts/packages/<lib>).
+# Publishes a TypeScript package to GitHub Packages on its release-please tag (ts/<lib>/vX.Y.Z).
+# workflow_dispatch re-publishes an existing tag by hand after a failed run. Self-contained: a
+# public repo can't call a reusable workflow kept in a private one.
 on:
   push:
     tags: ['ts/*/v*']

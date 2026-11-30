@@ -1,0 +1,5 @@
+{
+  "ts/packages/core": "0.1.0",
+  "ts/packages/verify": "0.1.0",
+  "ts/packages/pkce": "0.2.0"
+}

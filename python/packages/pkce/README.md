@@ -8,7 +8,7 @@ Contract: `spec/pkce/{pkce-challenge,redirect-uri,pkce-flow}.md`. Mirrors the pu
 scoped out).
 
 No client secret anywhere. No token, authorization code, `state`, `code_verifier` or `nonce` is
-ever logged, including in exception messages or `repr()` — `LoginAttempt` and `TokenSet`
+ever logged, including in exception messages or `repr()`: `LoginAttempt` and `TokenSet`
 override `__repr__` to redact.
 
 ## Consuming

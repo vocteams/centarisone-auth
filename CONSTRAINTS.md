@@ -1,10 +1,8 @@
 # Constraints
 
-The quality bar of `centarisone-auth`. No module has landed yet, so no row is enforced by CI
-today — this is the bar the first PR for each module must already meet. Modeled on
-`vocteams/voc-libs`'s `CONSTRAINTS.md`.
+The quality bar of `centarisone-auth`, enforced by CI on every PR.
 
-## Floor (always enforced, once a language lands)
+## Floor (always enforced)
 
 Every language:
 
