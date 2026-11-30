@@ -1,5 +1,5 @@
 {
   "python/packages/core": "0.2.0",
   "python/packages/verify": "0.1.0",
-  "python/packages/pkce": "0.2.0"
+  "python/packages/pkce": "0.2.1"
 }
