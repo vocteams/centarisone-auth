@@ -1,6 +1,6 @@
 [package]
 name = "centarisone-pkce"
-version = "0.1.0"
+version = "0.2.0"
 description = "Authorization Code + PKCE (S256) client for centarisone public/native clients. Same contract as spec/pkce."
 edition.workspace = true
 license.workspace = true
