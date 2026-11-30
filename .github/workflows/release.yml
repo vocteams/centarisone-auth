@@ -40,3 +40,57 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           target-branch: main
+
+  # release-please never regenerates python/uv.lock, so a Python Release PR's `uv sync --locked`
+  # gate always fails. Relocks and pushes via the App token (a GITHUB_TOKEN push wouldn't retrigger it).
+  sync-python-lockfile:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Get a write token from the GitHub App
+        id: token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.VOC_RELEASE_CLIENT_ID }}
+          private-key: ${{ secrets.VOC_RELEASE_APP_KEY }}
+
+      - name: Find open Python release-please branches
+        id: branches
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          branches=$(gh pr list --repo "${{ github.repository }}" --state open --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("release-please--branches--main--components--python/")) | .headRefName] | join(",")')
+          echo "branches=$branches" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.branches.outputs.branches != ''
+        with:
+          token: ${{ steps.token.outputs.token }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        if: steps.branches.outputs.branches != ''
+
+      - name: Relock and push each branch that needs it
+        if: steps.branches.outputs.branches != ''
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          BRANCHES: ${{ steps.branches.outputs.branches }}
+        run: |
+          git config user.name "voc-ci-release[bot]"
+          git config user.email "voc-ci-release[bot]@users.noreply.github.com"
+          IFS=',' read -ra branches <<< "$BRANCHES"
+          for branch in "${branches[@]}"; do
+            git checkout "$branch"
+            (cd python && uv lock)
+            if ! git diff --quiet -- python/uv.lock; then
+              git add python/uv.lock
+              git commit -m "chore: sync python/uv.lock for release"
+              git push origin "$branch"
+            fi
+            git checkout main
+          done
