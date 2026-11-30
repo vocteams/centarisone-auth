@@ -1,0 +1,50 @@
+name: Feature request
+description: Propose a new capability for core, verify, or pkce.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Per [CLAUDE.md](../../CLAUDE.md), a library here only wraps centarisone's own protocol
+        (OIDC/SAML discovery, token verification, the authz check API) or PKCE for a
+        centarisone-registered client. Product domain types, UI, and policy belong in the
+        consuming product instead.
+  - type: dropdown
+    id: library
+    attributes:
+      label: Library
+      options:
+        - core
+        - verify
+        - pkce
+        - spec (contract change — needs a spec version bump)
+        - new library
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: What can't you do today, and what are you working around?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: The API or behavior you have in mind, if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Links to the consuming app/service, related issues, or prior discussion.
+    validations:
+      required: false
