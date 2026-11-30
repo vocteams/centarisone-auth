@@ -1,9 +1,9 @@
 # rust
 
-A Cargo workspace (`Cargo.toml`, `members = ["crates/*"]`), modeled on `vocteams/voc-libs`'s
-`rust/` (per-crate `version`, framework glue behind a feature).
+A Cargo workspace (`Cargo.toml`, `members = ["crates/*"]`): per-crate `version`, framework glue
+behind a feature.
 
-- `crates/core` → `centarisone-core` (OIDC discovery, JWKS, JWT — not published standalone to
+- `crates/core` → `centarisone-core` (OIDC discovery, JWKS, JWT; not published standalone to
   products, `verify` and `pkce` depend on it)
 - `crates/verify` → `centarisone-verify`
 - `crates/pkce` → `centarisone-pkce`

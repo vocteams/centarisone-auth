@@ -1,17 +1,17 @@
 # Contributing to centarisone-auth
 
-The owner (`@nandahadymulya`) approves every change.
+The owner approves every change (see [CODEOWNERS](.github/CODEOWNERS)).
 
 ## Branches
 
 Start from `develop` and name the branch `features/<short-kebab-name>`. Open your PR against
 `develop`, not `main`: `main` only receives merges from `develop` itself. This repo has no
-deploy: `main` and tags just mean a version is ready to use, same as `voc-libs`.
+deploy: `main` and tags just mean a version is ready to use.
 
 ## Before a PR
 
-Run the checks of each language you touched — see this repo's `CLAUDE.md` for the current
-command, and `vocteams/voc-libs`'s `CONTRIBUTING.md` for the pattern once a module exists here.
+Run the checks of each language you touched. See this repo's `CLAUDE.md` for the current
+command.
 
 ## Commits and PR titles
 

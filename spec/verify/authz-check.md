@@ -6,8 +6,8 @@ check can't make. Every language passes `testcases/authz-check.json`.
 Request: `Authorization: Bearer <user access token>`, JSON body
 `{"permission", "resource": {"type", "id", "attributes"}, "context"}`.
 
-Response: the `voc-http` envelope (`vocteams/voc-libs`'s `spec/http/envelope.md`) wraps the
-decision in `data`. Both an allow and a deny are HTTP `200`:
+Response: a `voc-http`-style envelope wraps the decision in `data`. Both an allow and a deny
+are HTTP `200`:
 
 ```json
 { "code": "SUCCESS", "message": "Request successful", "data": { "allowed": true, "reason": "role", "by": "manager" }, "errors": [] }

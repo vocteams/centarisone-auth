@@ -1,7 +1,7 @@
 # centarisone-pkce
 
 OIDC Authorization Code + PKCE (S256) client for public/native clients that cannot hold a
-secret. First consumer: `vocteams/sce-launcher` (Rust/egui desktop app).
+secret.
 
 ## Status
 
@@ -10,9 +10,9 @@ First implementation. Covers `spec/pkce/pkce-challenge.md`, `spec/pkce/redirect-
 `spec/pkce/testcases/` plus integration tests for the parts a static fixture can't cover (the
 full `exchange_code` round trip with a signed ID token).
 
-No `tokio` dependency anywhere in this crate — `sce-launcher`'s workspace has no async runtime.
-An HTTP call (discovery, JWKS, token exchange) goes through [`centarisone_core::HttpFetch`],
-which is synchronous.
+No `tokio` dependency anywhere in this crate: a consumer may run in a sync-only context. An HTTP
+call (discovery, JWKS, token exchange) goes through [`centarisone_core::HttpFetch`], which is
+synchronous.
 
 ## Usage
 
@@ -37,13 +37,13 @@ A caller that already runs its own loopback listener (or gets the redirect resul
 way, e.g. a custom URL scheme) should call [`PkceClient::begin_login`] /
 [`PkceClient::exchange_code`] directly instead of [`bind_loopback`] / [`wait_for_redirect`].
 
-`state` is checked, and rejected, before any network call — a mismatched or forged callback
+`state` is checked, and rejected, before any network call: a mismatched or forged callback
 never spends the authorization code. The redirect URI this crate builds always uses the literal
 loopback IP (`127.0.0.1`/`::1`), never the hostname `localhost` (RFC 8252 §8.3).
 
 ### Token storage
 
-Only an in-memory [`InMemoryTokenStore`] ships in this increment — safe, but gone on restart. A
+Only an in-memory [`InMemoryTokenStore`] ships in this increment: safe, but gone on restart. A
 real desktop app should back [`TokenStore`] with the OS keychain/credential store (Keychain
 Services on macOS, Credential Manager/DPAPI on Windows, e.g. via the `keyring` crate) instead;
 see the trait's doc comment. No plaintext-file implementation ships here, and one added later

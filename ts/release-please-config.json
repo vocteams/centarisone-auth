@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "3ea840c599374fb987d29f27f7723f4d0fccaabe",
+  "separate-pull-requests": true,
+  "include-component-in-tag": true,
+  "tag-separator": "/",
+  "bump-minor-pre-major": true,
+  "initial-version": "0.1.0",
+  "packages": {
+    "ts/packages/core": {
+      "release-type": "node",
+      "component": "ts/core",
+      "package-name": "@vocteams/centarisone-core"
+    },
+    "ts/packages/verify": {
+      "release-type": "node",
+      "component": "ts/verify",
+      "package-name": "@vocteams/centarisone-verify"
+    },
+    "ts/packages/pkce": {
+      "release-type": "node",
+      "component": "ts/pkce",
+      "package-name": "@vocteams/centarisone-pkce"
+    }
+  }
+}

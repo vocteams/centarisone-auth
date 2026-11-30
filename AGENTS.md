@@ -2,10 +2,7 @@
 
 Client libraries for centarisone's auth, in several languages, so any API or app can verify
 centarisone tokens/sessions and permissions, or log a user in via OIDC. One cross-language
-contract in `spec/`, same pattern as `voc-libs` (`vocteams/voc-libs`), but scoped to centarisone
-only so it can be adopted outside VOC later.
-
-> Status: Rust (`core`, `verify`, `pkce`) shipped. Python and TS are still scaffolding.
+contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC later.
 
 ## Modules
 
@@ -15,13 +12,12 @@ only so it can be adopted outside VOC later.
 - `verify`: checks a centarisone-issued access token (JWKS, `iss`, `exp`, `aud`) and calls
   `/api/v1/authz/check` for conditional/policy decisions. For backend APIs.
 - `pkce`: OIDC Authorization Code + PKCE (S256) client for public/native clients that cannot
-  hold a secret. First consumer: `vocteams/sce-launcher` (Rust/egui desktop app).
+  hold a secret.
 
 ## Commands
 
-- Rust: `cd rust && cargo fmt --all --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo clippy -p centarisone-core --no-default-features -- -D warnings && cargo test --workspace --all-features && cargo audit`
-- Python and TS: not built yet; follow the per-language commands in `vocteams/voc-libs`'s
-  `CLAUDE.md` once they land. Python is the one exception to "same as voc-libs": see below.
+See each language's own `AGENTS.md`: [`rust/AGENTS.md`](rust/AGENTS.md),
+[`python/AGENTS.md`](python/AGENTS.md), [`ts/AGENTS.md`](ts/AGENTS.md).
 
 ## Rules for this repo
 
@@ -36,27 +32,20 @@ only so it can be adopted outside VOC later.
   `ts/<lib>/vX.Y.Z`. Never a bare `vX.Y.Z`.
 - Names: Rust crate `centarisone-<lib>` in `rust/crates/<lib>`; TS package
   `@vocteams/centarisone-<lib>` in `ts/packages/<lib>` (scope is `@vocteams`, not `@centarisone`:
-  GitHub Packages' npm registry requires the scope to match the repo's owning GitHub account, and
-  this repo is `vocteams/centarisone-auth`; see README for the full reasoning); Python
-  distribution `centarisone-<lib>` in `python/packages/<lib>`, importable as the namespace package
-  `centarisone.<lib>` (so `core`/`verify`/`pkce` read the same across languages).
-- Python is a single `uv` workspace (`python/pyproject.toml`, `[tool.uv.workspace] members =
-  ["packages/core", "packages/verify", "packages/pkce"]`, one `python/uv.lock`), unlike
-  `voc-libs`'s independent per-package locks (deliberate, since `verify` and `pkce` both depend
-  on `core` and should resolve it the same way locally). The `packages/<lib>` intermediate
-  directory matches Rust's `rust/crates/<lib>` and TS's `ts/packages/<lib>`, so all three
-  languages share the shape `<lang>/<crates|packages>/<lib>/`. `uv sync`/`uv run`/`uv build`
-  only; never `pip install -e` or a poetry/setuptools flow. See `python/README.md`.
+  GitHub Packages' npm registry requires the scope to match the repo's owning GitHub account,
+  and this repo is `vocteams/centarisone-auth`, so a `@centarisone` scope would need a separate
+  GitHub/npm org, or the public npm registry instead); Python distribution `centarisone-<lib>`
+  in `python/packages/<lib>`, importable as the namespace package `centarisone.<lib>` (so
+  `core`/`verify`/`pkce` read the same across languages).
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
-  or `.release-please-manifest.json` by hand, and never push a release tag yourself.
-- CI workflows are self-contained (`.github/workflows/*.yml`), not calling
-  `vocteams/voc-common-actions`'s reusable workflows: this repo is public, and GitHub does not
-  allow a public repository to call a reusable workflow stored in a private one. This includes
-  dropping the `tree` job (`tree-gate.yml`'s skip-on-already-tested-tree optimization) for the
-  same reason: GitHub-hosted minutes are free and unlimited for a public repo, so each gate just
-  runs every time instead.
-- A new library, or a new language for one, gets an entry in `release-please-config.json` and
-  `.release-please-manifest.json` in the same PR.
+  or a `<lang>/.release-please-manifest.json` by hand, and never push a release tag yourself.
+- CI workflows are self-contained (`.github/workflows/*.yml`): GitHub won't let a public repo
+  call a reusable workflow kept in a private one. This also drops the tree-gate
+  skip-on-already-tested-tree optimization, since minutes are free for a public repo, so each
+  gate just runs every time instead.
+- A new library gets an entry in its language's `<lang>/release-please-config.json` and
+  `<lang>/.release-please-manifest.json` in the same PR. A new language gets its own pair of
+  those files, plus a matching `<lang>-release` step in `release.yml`.
 - This repo is **public**. Its pre-public security review is done: `pkce` has no embedded client
   secret, and the git history carries no internal-only endpoint or test credential.
 - Comments and READMEs in English; comments explain why. Every package has its own short README.

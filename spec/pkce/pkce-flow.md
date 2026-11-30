@@ -11,14 +11,14 @@ passes `testcases/pkce-flow.json` for the parts below that don't need a live tok
 - `code_verifier` is 43–128 characters (`pkce-challenge.md`); `code_challenge_method` is always
   `S256`.
 - The redirect URI it builds the authorize URL with is a loopback URI using the literal IP
-  (`127.0.0.1` or `::1`) — never the hostname `localhost`, and never anything else
-  (`redirect-uri.md`). `begin_login` must reject a `redirect_uri` outright — before building any
-  URL — unless it is `http` to the literal loopback IP. This is not the same check as
+  (`127.0.0.1` or `::1`), never the hostname `localhost`, and never anything else
+  (`redirect-uri.md`). `begin_login` must reject a `redirect_uri` outright (before building any
+  URL) unless it is `http` to the literal loopback IP. This is not the same check as
   `redirect-uri.md`'s `registered`-vs-`requested` comparison (that one compares two URIs this
   crate doesn't control the first of); this one is a one-argument allowlist on the single
   `redirect_uri` a caller hands to `begin_login`. `testcases/begin-login-redirect-uri.json`
   covers it: each case gives a `redirect_uri` and whether `begin_login` should accept it
-  (`allowed: true`) or reject it (`allowed: false`) — a non-loopback host (including a fully
+  (`allowed: true`) or reject it (`allowed: false`). A non-loopback host (including a fully
   remote one), `https` on loopback, and `localhost` must all be rejected.
 
 ## `exchange_code`
@@ -27,11 +27,11 @@ Given the attempt from `begin_login`, an authorization `code`, and the `state` t
 actually carried back:
 
 1. **`state` is checked first, before any network call.** A mismatch is a hard failure
-   (`PkceError::StateMismatch`) and the token endpoint is never contacted — a forged or crossed
+   (`PkceError::StateMismatch`) and the token endpoint is never contacted: a forged or crossed
    callback must not spend the authorization code.
 2. Only once `state` matches does it POST to the token endpoint: `code`, `redirect_uri` (must be
    the same one from the attempt), `code_verifier`, `grant_type=authorization_code`. No client
-   secret — this crate targets clients that cannot hold one.
+   secret: this crate targets clients that cannot hold one.
 3. The ID token that comes back is checked like any other centarisone-signed JWT
    (`spec/core/jwt-verify.md`), and its `nonce` claim is compared against the attempt's nonce.
    A mismatch is `PkceError::NonceMismatch`.
