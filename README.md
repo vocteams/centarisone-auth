@@ -17,8 +17,6 @@ Client libraries for [`centarisone`](https://github.com/vocteams/centarisone)'s 
 or app in any language can verify its tokens/sessions and permissions, or log a user in through
 its OIDC provider with PKCE.
 
-> Status: Rust, Python and TS (`core`, `verify`, `pkce`) all shipped.
-
 ### Why centarisone-auth
 
 A token-verification bug that only shows up in one language is worse than a bug that shows up in

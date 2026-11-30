@@ -4,8 +4,6 @@ Client libraries for centarisone's auth, in several languages, so any API or app
 centarisone tokens/sessions and permissions, or log a user in via OIDC. One cross-language
 contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC later.
 
-> Status: Rust, Python and TS (`core`, `verify`, `pkce`) all shipped.
-
 ## Modules
 
 - `core`: shared plumbing both modules below need: OIDC discovery, JWKS fetch/cache with
