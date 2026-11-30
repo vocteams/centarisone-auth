@@ -2,14 +2,7 @@ name: ts
 
 # Runs only when TypeScript code or the shared spec changes.
 #
-# Self-contained, not calling vocteams/voc-common-actions's node-gate.yml: this repo is public,
-# and GitHub does not allow a public repository to call a reusable workflow stored in a private
-# one (voc-common-actions is private, shared with other vocteams repos at the organization
-# level — but that sharing never extends to public callers, no setting changes that). The steps
-# below mirror node-gate.yml's logic directly, GitHub-hosted only. The tree-gate
-# skip-on-already-tested-tree optimization is also dropped for the same private-repo reason —
-# ubuntu-latest minutes are free and unlimited for a public repository, so the gate just runs
-# every time instead.
+# Self-contained: a public repo can't call a reusable workflow kept in a private one.
 on:
   push:
     branches: [main, develop]

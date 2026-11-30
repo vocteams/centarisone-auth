@@ -47,12 +47,10 @@ contract in `spec/`, scoped to centarisone only so it can be adopted outside VOC
   only; never `pip install -e` or a poetry/setuptools flow. See `python/README.md`.
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
   or a `<lang>/.release-please-manifest.json` by hand, and never push a release tag yourself.
-- CI workflows are self-contained (`.github/workflows/*.yml`), not calling
-  `vocteams/voc-common-actions`'s reusable workflows: this repo is public, and GitHub does not
-  allow a public repository to call a reusable workflow stored in a private one. This includes
-  dropping the `tree` job (`tree-gate.yml`'s skip-on-already-tested-tree optimization) for the
-  same reason: GitHub-hosted minutes are free and unlimited for a public repo, so each gate just
-  runs every time instead.
+- CI workflows are self-contained (`.github/workflows/*.yml`): GitHub won't let a public repo
+  call a reusable workflow kept in a private one. This also drops the tree-gate
+  skip-on-already-tested-tree optimization — minutes are free for a public repo, so each gate
+  just runs every time instead.
 - A new library gets an entry in its language's `<lang>/release-please-config.json` and
   `<lang>/.release-please-manifest.json` in the same PR. A new language gets its own pair of
   those files, plus a matching `release-please (<lang>)` step in `release.yml`.

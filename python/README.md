@@ -29,9 +29,8 @@ one member; `uv build --package centarisone-<lib>` builds its wheel/sdist. No `p
 or manual `poetry`/`setuptools` flow.
 
 Publishing (open question, decide when CI for this module is actually wired): `uv publish`
-(uv's own PyPI upload) vs. `uv build` + `twine upload` — pick whichever the CI tooling
-(`voc-common-actions`, once it has a Python-publish workflow) ends up standardizing on; nothing
-here depends on the choice yet since no package has a release workflow.
+(uv's own PyPI upload) vs. `uv build` + `twine upload` — pick whichever ends up standardizing;
+nothing here depends on the choice yet since no package has a release workflow.
 
 No `pyproject.toml` exists yet anywhere in this tree — this is still scaffolding, not an
 implementation.

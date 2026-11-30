@@ -8,10 +8,7 @@ name: ts-publish
 # after a publish failure: the steps come from main, the code from the tag, and no release tag
 # is moved.
 #
-# Self-contained, not calling vocteams/voc-common-actions's pnpm-publish.yml: this repo is
-# public, and GitHub does not allow a public repository to call a reusable workflow stored in a
-# private one. The steps below mirror pnpm-publish.yml's logic directly, specialized to this
-# repo's fixed tag-prefix (ts/) and packages directory (ts/packages/<lib>).
+# Self-contained: a public repo can't call a reusable workflow kept in a private one.
 on:
   push:
     tags: ['ts/*/v*']

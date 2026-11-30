@@ -1,7 +1,7 @@
 name: release
 
-# Self-contained (GitHub won't let a public repo call voc-common-actions's private reusable
-# workflow). Uses the App token, not GITHUB_TOKEN, so the push actually triggers further CI.
+# Self-contained: a public repo can't call a reusable workflow kept in a private one. Uses the
+# App token, not GITHUB_TOKEN, so the push actually triggers further CI.
 on:
   push:
     branches: [main]
