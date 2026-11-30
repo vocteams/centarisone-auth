@@ -1,6 +1,6 @@
 [project]
 name = "centarisone-verify"
-version = "0.1.0"
+version = "0.2.0"
 description = "Checks a centarisone-issued access token (JWKS, iss, exp, typ) and calls /api/v1/authz/check for conditional/policy decisions. For backend APIs."
 readme = "README.md"
 requires-python = ">=3.11"
