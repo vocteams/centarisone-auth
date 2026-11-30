@@ -1,6 +1,6 @@
 {
   "name": "@vocteams/centarisone-verify",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Verifies centarisone-issued access tokens (JWKS, iss, aud, typ, exp) and calls /api/v1/authz/check for conditional/policy decisions. For backend APIs.",
   "license": "UNLICENSED",
   "type": "module",
