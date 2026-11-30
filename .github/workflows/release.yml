@@ -41,11 +41,8 @@ jobs:
           manifest-file: .release-please-manifest.json
           target-branch: main
 
-  # release-please bumps each package's pyproject.toml version but never regenerates the shared
-  # python/uv.lock, so python.yml's `uv sync --locked` gate always fails on a Python Release PR
-  # (lockfile still records the old version). This job re-locks and pushes a fixup commit to any
-  # open Python Release PR branch, using the App token so the push actually retriggers the gate
-  # (a push authenticated with GITHUB_TOKEN does not trigger further workflow runs).
+  # release-please never regenerates python/uv.lock, so a Python Release PR's `uv sync --locked`
+  # gate always fails. Relocks and pushes via the App token (a GITHUB_TOKEN push wouldn't retrigger it).
   sync-python-lockfile:
     needs: release
     runs-on: ubuntu-latest
