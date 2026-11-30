@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Per [CLAUDE.md](../../CLAUDE.md), a library here only wraps centarisone's own protocol
+        Per [CLAUDE.md](https://github.com/vocteams/centarisone-auth/blob/develop/CLAUDE.md), a library here only wraps centarisone's own protocol
         (OIDC/SAML discovery, token verification, the authz check API) or PKCE for a
         centarisone-registered client. Product domain types, UI, and policy belong in the
         consuming product instead.

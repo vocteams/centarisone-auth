@@ -9,7 +9,7 @@
 
 ## Checklist
 
-- [ ] PR targets `develop`, not `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md))
+- [ ] PR targets `develop`, not `main` (see [CONTRIBUTING.md](https://github.com/vocteams/centarisone-auth/blob/develop/CONTRIBUTING.md))
 - [ ] PR title follows Conventional Commits (`feat`, `fix`, `docs`, `ci`, `chore`, scoped to the
       library touched, e.g. `fix(pkce): ...`)
 - [ ] If `spec/<lib>/` changed: the spec version was bumped and every language's test vectors
