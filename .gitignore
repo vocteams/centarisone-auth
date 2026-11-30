@@ -4,6 +4,8 @@ rust/target/
 .venv/
 __pycache__/
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
 # TS
 node_modules/
 ts/packages/*/dist/

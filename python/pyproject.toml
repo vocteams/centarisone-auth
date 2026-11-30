@@ -1,0 +1,37 @@
+[project]
+name = "centarisone-auth-workspace"
+version = "0.0.0"
+description = "Workspace root for centarisone-auth's Python packages (core, verify, pkce). Not published."
+requires-python = ">=3.11"
+dependencies = []
+
+# Pulls every workspace member plus the shared dev tools into the one environment `uv sync`/
+# `uv run` build at the workspace root (CONSTRAINTS.md's floor commands run from here, not
+# per-package) — the "dev" group is uv's default, so a plain `uv run` picks this up without
+# needing `--all-packages` on every invocation.
+[dependency-groups]
+dev = [
+    "centarisone-core",
+    "centarisone-verify",
+    "centarisone-pkce",
+    "pytest>=8.3",
+    "ruff>=0.12",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/core", "packages/verify", "packages/pkce"]
+
+[tool.uv.sources]
+centarisone-core = { workspace = true }
+centarisone-verify = { workspace = true }
+centarisone-pkce = { workspace = true }
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
