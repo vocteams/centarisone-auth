@@ -40,17 +40,6 @@ without pulling in unrelated shared code.
   hold a secret. First consumer: [`sce-launcher`](https://github.com/vocteams/sce-launcher).
 - One implementation per language, each released on its own tag `<language>/<lib>/vX.Y.Z`.
 
-### Naming
-
-Rust crates and the Python distribution use plain `centarisone-<lib>` names (`centarisone-core`,
-`centarisone-verify`, `centarisone-pkce`); the Python package is importable as the namespace
-package `centarisone.<lib>` so imports read the same shape as the Rust/TS names. The TS packages
-are scoped `@vocteams/centarisone-<lib>`, **not** `@centarisone/<lib>`: this repo publishes to
-GitHub Packages (`npm.pkg.github.com`), which requires the npm scope to match the GitHub account
-that owns the publishing repo, `vocteams`. A `@centarisone`
-scope would need either a separate `centarisone` GitHub org/npm org, or publishing to the public
-npm registry instead; revisit if this repo is ever spun out under its own org.
-
 ## Contributing
 
 Contributions are welcome, and the owner (`@nandahadymulya`) approves every change. Licensed

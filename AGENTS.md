@@ -32,10 +32,11 @@ See each language's own `AGENTS.md`: [`rust/AGENTS.md`](rust/AGENTS.md),
   `ts/<lib>/vX.Y.Z`. Never a bare `vX.Y.Z`.
 - Names: Rust crate `centarisone-<lib>` in `rust/crates/<lib>`; TS package
   `@vocteams/centarisone-<lib>` in `ts/packages/<lib>` (scope is `@vocteams`, not `@centarisone`:
-  GitHub Packages' npm registry requires the scope to match the repo's owning GitHub account, and
-  this repo is `vocteams/centarisone-auth`; see README for the full reasoning); Python
-  distribution `centarisone-<lib>` in `python/packages/<lib>`, importable as the namespace package
-  `centarisone.<lib>` (so `core`/`verify`/`pkce` read the same across languages).
+  GitHub Packages' npm registry requires the scope to match the repo's owning GitHub account,
+  and this repo is `vocteams/centarisone-auth` — a `@centarisone` scope would need a separate
+  GitHub/npm org, or the public npm registry instead); Python distribution `centarisone-<lib>`
+  in `python/packages/<lib>`, importable as the namespace package `centarisone.<lib>` (so
+  `core`/`verify`/`pkce` read the same across languages).
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
   or a `<lang>/.release-please-manifest.json` by hand, and never push a release tag yourself.
 - CI workflows are self-contained (`.github/workflows/*.yml`): GitHub won't let a public repo
