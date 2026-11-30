@@ -1,7 +1,15 @@
 name: ts
 
-# Runs only when TypeScript code or the shared spec changes. The gate itself lives in
-# voc-common-actions.
+# Runs only when TypeScript code or the shared spec changes.
+#
+# Self-contained, not calling vocteams/voc-common-actions's node-gate.yml: this repo is public,
+# and GitHub does not allow a public repository to call a reusable workflow stored in a private
+# one (voc-common-actions is private, shared with other vocteams repos at the organization
+# level — but that sharing never extends to public callers, no setting changes that). The steps
+# below mirror node-gate.yml's logic directly, GitHub-hosted only. The tree-gate
+# skip-on-already-tested-tree optimization is also dropped for the same private-repo reason —
+# ubuntu-latest minutes are free and unlimited for a public repository, so the gate just runs
+# every time instead.
 on:
   push:
     branches: [main, develop]
@@ -13,25 +21,37 @@ permissions:
   contents: read
 
 jobs:
-  # Skips the gate when this git tree already passed this workflow (voc-common-actions tree-gate,
-  # voc-wiki ADR 0011): the push after a squash merge and the develop → main PR pass in seconds.
-  tree:
-    uses: vocteams/voc-common-actions/.github/workflows/tree-gate.yml@v0
-    permissions:
-      contents: read
-      actions: read
-    with:
-      runs-on: ubuntu-latest
-
   gate:
-    needs: tree
-    if: needs.tree.outputs.tested != 'true'
-    uses: vocteams/voc-common-actions/.github/workflows/node-gate.yml@v0
-    with:
-      # GitHub-hosted runner: this repo is public, so a fork's pull_request must never reach the
-      # org's self-hosted runner (it could execute arbitrary code there). node-gate.yml's own
-      # default is self-hosted, so this must be set explicitly.
-      os: '["ubuntu-latest"]'
-      working-directory: ts
-      scripts: 'build test'
-      recursive: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ts-gate-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The pnpm version comes from ts/package.json's packageManager field.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: ts/package.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: ts/pnpm-lock.yaml
+
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+
+      - name: pnpm build
+        run: pnpm -r run build
+
+      - name: pnpm test
+        run: pnpm -r run test

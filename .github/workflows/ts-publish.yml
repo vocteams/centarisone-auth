@@ -7,6 +7,11 @@ name: ts-publish
 # Run it by hand (workflow_dispatch from main, input `tag`) to publish an existing tag again
 # after a publish failure: the steps come from main, the code from the tag, and no release tag
 # is moved.
+#
+# Self-contained, not calling vocteams/voc-common-actions's pnpm-publish.yml: this repo is
+# public, and GitHub does not allow a public repository to call a reusable workflow stored in a
+# private one. The steps below mirror pnpm-publish.yml's logic directly, specialized to this
+# repo's fixed tag-prefix (ts/) and packages directory (ts/packages/<lib>).
 on:
   push:
     tags: ['ts/*/v*']
@@ -22,12 +27,82 @@ permissions:
 
 jobs:
   publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
-    uses: vocteams/voc-common-actions/.github/workflows/pnpm-publish.yml@v0
-    with:
-      tag: ${{ inputs.tag || github.ref_name }}
-      tag-prefix: ts/
-      working-directory: ts
-      os: '["ubuntu-latest"]'
+    # Two runs for the same tag must not race on the same version.
+    concurrency:
+      group: ts-publish-${{ github.repository }}-${{ inputs.tag || github.ref_name }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        shell: bash
+        working-directory: ts
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Read the tag
+        id: tag
+        working-directory: .
+        run: |
+          rest="${TAG#ts/}"
+          name="${rest%%/v*}"
+          version="${rest##*/v}"
+          if [ "$rest" = "$TAG" ] || [ -z "$name" ] || [ "$name" = "$rest" ] \
+            || ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::not a release tag of the form ts/<name>/vX.Y.Z: $TAG"
+            exit 1
+          fi
+          echo "dir=packages/${name}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+
+      # The pnpm version comes from ts/package.json's packageManager field.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: ts/package.json
+
+      # pnpm reads auth tokens only from the user-level .npmrc, never from the repository's.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: ts/pnpm-lock.yaml
+          registry-url: https://npm.pkg.github.com
+          scope: '@vocteams'
+
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+
+      - name: build and test
+        run: |
+          pnpm -r run build
+          pnpm -r run test
+
+      - name: Check the tag matches the package version
+        env:
+          DIR: ${{ steps.tag.outputs.dir }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          if [ ! -f "$DIR/package.json" ]; then
+            echo "::error::no package at $DIR for tag $TAG"
+            exit 1
+          fi
+          pkg_version="$(node -p "require('./$DIR/package.json').version")"
+          if [ "$VERSION" != "$pkg_version" ]; then
+            echo "::error::tag $TAG does not match $DIR version $pkg_version"
+            exit 1
+          fi
+
+      # pnpm publish turns workspace:^ into the real version range before it uploads.
+      - name: pnpm publish
+        working-directory: ts/${{ steps.tag.outputs.dir }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm publish --no-git-checks
