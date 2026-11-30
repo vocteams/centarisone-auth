@@ -1,7 +1,15 @@
 name: python
 
-# Runs only when Python code or the shared spec changes. The gate itself lives in
-# voc-common-actions.
+# Runs only when Python code or the shared spec changes.
+#
+# Self-contained, not calling vocteams/voc-common-actions's python-gate.yml: this repo is
+# public, and GitHub does not allow a public repository to call a reusable workflow stored in a
+# private one (voc-common-actions is private, shared with other vocteams repos at the
+# organization level — but that sharing never extends to public callers, no setting changes
+# that). The steps below mirror python-gate.yml's logic directly, GitHub-hosted only. The
+# tree-gate skip-on-already-tested-tree optimization is also dropped for the same private-repo
+# reason — ubuntu-latest minutes are free and unlimited for a public repository, so the gate
+# just runs every time instead.
 on:
   push:
     branches: [main, develop]
@@ -13,20 +21,34 @@ permissions:
   contents: read
 
 jobs:
-  # Skips the gate when this git tree already passed this workflow (voc-common-actions
-  # tree-gate, voc-wiki ADR 0011): the push after a squash merge and the develop → main PR pass
-  # in seconds.
-  tree:
-    uses: vocteams/voc-common-actions/.github/workflows/tree-gate.yml@v0
-    permissions:
-      contents: read
-      actions: read
-    with:
-      runs-on: voc-macos
-
   gate:
-    needs: tree
-    if: needs.tree.outputs.tested != 'true'
-    uses: vocteams/voc-common-actions/.github/workflows/python-gate.yml@v0
-    with:
-      working-directory: python
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: python-gate-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          working-directory: python
+          enable-cache: true
+
+      # --locked fails when uv.lock does not match pyproject.toml, so the lockfile is never stale.
+      - name: uv sync
+        run: uv sync --locked
+
+      - name: ruff
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+
+      - name: pytest
+        run: uv run pytest

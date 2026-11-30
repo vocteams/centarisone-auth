@@ -50,8 +50,12 @@ only so it can be adopted outside VOC later.
   only; never `pip install -e` or a poetry/setuptools flow. See `python/README.md`.
 - Releases come from release-please only: never edit a library's `version`, its `CHANGELOG.md`
   or `.release-please-manifest.json` by hand, and never push a release tag yourself.
-- Every CI workflow starts with the `tree` job (voc-common-actions `tree-gate.yml`); the gate has
-  `needs: tree` and `if: needs.tree.outputs.tested != 'true'`.
+- CI workflows are self-contained (`.github/workflows/*.yml`), not calling
+  `vocteams/voc-common-actions`'s reusable workflows: this repo is public, and GitHub does not
+  allow a public repository to call a reusable workflow stored in a private one. This includes
+  dropping the `tree` job (`tree-gate.yml`'s skip-on-already-tested-tree optimization) for the
+  same reason — GitHub-hosted minutes are free and unlimited for a public repo, so each gate just
+  runs every time instead.
 - A new library, or a new language for one, gets an entry in `release-please-config.json` and
   `.release-please-manifest.json` in the same PR.
 - This repo starts **private**. A move to public needs a security review first (PKCE needs no
