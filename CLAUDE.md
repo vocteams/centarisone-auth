@@ -5,8 +5,7 @@ centarisone tokens/sessions and permissions, or log a user in via OIDC. One cros
 contract in `spec/`, same pattern as `voc-libs` (`vocteams/voc-libs`), but scoped to centarisone
 only so it can be adopted outside VOC later.
 
-> Status: Rust (`core`, `verify`, `pkce`) shipped. Python and TS are still scaffolding. Design:
-> [voc-wiki, identity](https://github.com/vocteams/voc-wiki/blob/main/platform/tools/identity.md).
+> Status: Rust (`core`, `verify`, `pkce`) shipped. Python and TS are still scaffolding.
 
 ## Modules
 
